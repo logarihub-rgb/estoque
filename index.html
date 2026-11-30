@@ -317,7 +317,7 @@ input,select,textarea{font-size:17px!important;min-height:46px;border-radius:12p
   new MutationObserver(()=>{const k=chave();if(k!==ult){ult=k;entra()}requestAnimationFrame(pilula)}).observe(main,{childList:true});
   addEventListener('resize',()=>requestAnimationFrame(pilula));
   window.lgVarre=function(fn){if(LENTO){fn&&fn();return}let w=document.querySelector('.lg-wipe');if(!w){w=document.createElement('div');w.className='lg-wipe';document.body.appendChild(w)}w.classList.remove('go');void w.offsetWidth;w.classList.add('go');setTimeout(()=>fn&&fn(),330)};
-  window.lgSaudacao=function(nome){const h=new Date().getHours(),s=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';return`<div class="lg-greet">${s}, <span>${String(nome||'').split(' ')[0].replace(/[<>&"]/g,'')}</span></div>`};
+  window.lgSaudacao=function(nome){const h=new Date().getHours(),s=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';return`<div class="lg-greet">${s}, <span>${(/^logari$/i.test(String(nome||'').trim())?'Manuel':String(nome||'').split(' ')[0].toLowerCase().replace(/^./,c=>c.toUpperCase())).replace(/[<>&"]/g,'')}</span></div>`};
 })();
 
 </script>
