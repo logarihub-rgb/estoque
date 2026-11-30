@@ -415,15 +415,20 @@ const soma=(l,f)=>l.reduce((s,x)=>s+(+f(x)||0),0);
 const corDias=d=>d==null?'var(--mut)':d<7?'#ff8a65':d<15?'var(--warn)':'var(--ok)';
 const ehFalta=x=>['ZERADO','REPOR','ATENCAO'].includes(stk(x.status));
 /* avisos do topo: tecido para comprar e conferência dos dias de venda lançados */
+function lgFeriado(ds){const y=+ds.slice(0,4),a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1;
+  const P=new Date(y,mes-1,dia),f2=n=>{const x=new Date(P);x.setDate(x.getDate()+n);return String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+  return ['01-01','01-25','04-21','05-01','07-09','09-07','10-12','11-02','11-15','11-20','12-25',f2(-48),f2(-47),f2(-2),f2(60)].includes(ds.slice(5))}
+function lgDiasOk(L){let o=[];try{o=JSON.parse(localStorage.getItem('lg_dias_ok')||'[]')}catch(e){}o=[...new Set(o.concat(L))].slice(-40);try{localStorage.setItem('lg_dias_ok',JSON.stringify(o))}catch(e){}if(window.lgToque)lgToque();render()}
 function lgAvisosHoje(){let h='';const rp=recPend().length,rv=recVolta().length;
   if(D.user.dono&&rp)h+=`<div class="card alert warn" onclick="ir('receb')"><div class="row sp"><b>${rp} recebimento${rp>1?'s':''} para aprovar</b><span class="mut" style="font-size:12px">ver ›</span></div><div class="mut" style="font-size:13px;margin-top:2px">A equipe contou o que chegou da oficina. Confira a foto e aprove.</div></div>`;
   if(rv)h+=`<div class="card alert bad" onclick="ir('receb')"><b>${rv} recebimento${rv>1?'s':''} para recontar</b></div>`;const T=D.tecido,F=((T&&T.comprar)||[]).filter(c=>+c.falta>0);
   if(F.length)h+=`<div class="card" style="border-color:#b8904f" onclick="ir('tecido')"><div class="row sp"><b>Comprar tecido</b><span class="mut" style="font-size:12px">pelo próximo corte ›</span></div><div style="margin-top:4px;font-size:14px">${F.map(c=>`<b>${n0(c.falta)}</b> rolo(s) de ${esc(c.tecido)}`).join(' · ')}</div></div>`;
   const V=(D.vendas||{}).linhas||[];if(!V.length)return h;const tem=new Set(V.map(r=>r[0])),pri=V.reduce((m,r)=>!m||r[0]<m?r[0]:m,''),falta=[];
   const loc=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
-  for(let k=1;k<=14;k++){const x=new Date();x.setDate(x.getDate()-k);const w=x.getDay(),ds=loc(x);if(w===0||w===6||ds<pri)continue;if(!tem.has(ds))falta.push(ds)}
+  let okd=[];try{okd=JSON.parse(localStorage.getItem('lg_dias_ok')||'[]')}catch(e){}
+  for(let k=1;k<=14;k++){const x=new Date();x.setDate(x.getDate()-k);const w=x.getDay(),ds=loc(x);if(w===0||w===6||ds<pri||lgFeriado(ds)||okd.includes(ds))continue;if(!tem.has(ds))falta.push(ds)}
   const ult=ultimaVenda();
-  if(falta.length)h+=`<div class="card" style="border-color:#d6a74a"><b>Conferir vendas</b><div style="font-size:13.5px;margin-top:4px">Dia útil sem venda lançada: ${falta.reverse().map(dbr).join(', ')}. Se foi feriado ou dia sem saída no Upseller, está certo.</div><div class="mut" style="font-size:12px;margin-top:4px">Vendas lançadas até ${dbr(ult)}</div></div>`;
+  if(falta.length)h+=`<div class="card" style="border-color:#d6a74a"><b>Conferir vendas</b><div style="font-size:13.5px;margin-top:4px">Dia útil sem venda lançada: ${falta.reverse().map(dbr).join(', ')}. Se foi feriado ou dia sem saída no Upseller, está certo.</div><button class="btn sec" style="margin-top:10px;min-height:40px" onclick="lgDiasOk(${esc(JSON.stringify(falta))})">Estava certo, não avisar mais</button><div class="mut" style="font-size:12px;margin-top:4px">Vendas lançadas até ${dbr(ult)}</div></div>`;
   return h}
 function vPainel(){
   const A=ativos(),dono=D.user.dono,est=soma(A,x=>x.estoque),prod=soma(A,x=>x.producao),med=soma(A,x=>x.media),mes=soma(D.estoque,x=>x.mes);
