@@ -196,6 +196,7 @@ nav button{position:relative}nav .bdg{position:absolute;top:4px;left:calc(50% + 
 .leg{display:flex;gap:12px;justify-content:center;font-size:11px;color:var(--mut);margin:4px 0 12px}.leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 /* assistente */
 .chat{display:flex;flex-direction:column;gap:8px;padding-bottom:130px}
+.bav{display:flex;gap:8px;align-items:flex-end}.bav svg{width:30px;height:30px;flex:none}
 .msg{max-width:88%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.45;white-space:normal}
 .msg.eu{align-self:flex-end;background:var(--acc);color:var(--acc-ink);border-bottom-right-radius:4px;font-weight:600}
 .msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
@@ -243,7 +244,10 @@ const dbr=s=>s&&/^\d{4}-/.test(s)?s.slice(8,10)+'/'+s.slice(5,7):(s||'—');
 const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const stk=s=>{s=String(s||'').toUpperCase();return s.startsWith('ZERADO')?'ZERADO':s.startsWith('REPOR')?'REPOR':s.startsWith('ATEN')?'ATENCAO':s.startsWith('FORA')?'FORA':'OK'};
-function store(k,v){try{v===undefined?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+function store(k,v){try{v===undefined?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}if(v&&/_pin$/.test(k))lgGuarda(v)}
+/* login único: o PIN que entrou em um app da Logari fica disponível para os outros neste aparelho */
+function lgPins(){try{return JSON.parse(localStorage.getItem('lg_pins')||'[]')}catch(e){return[]}}
+function lgGuarda(p){const L=lgPins().filter(x=>x!==p);L.unshift(p);try{localStorage.setItem('lg_pins',JSON.stringify(L.slice(0,5)))}catch(e){}}
 function getStore(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)}
 function loading(on){let e=$('#ld');if(on&&!e){e=document.createElement('div');e.id='ld';e.className='load';e.textContent='Carregando…';document.body.appendChild(e)}if(!on&&e)e.remove()}
@@ -320,6 +324,15 @@ function detPiranha(){const pir=D.estoque.filter(x=>x.piranha);
 const soma=(l,f)=>l.reduce((s,x)=>s+(+f(x)||0),0);
 const corDias=d=>d==null?'var(--mut)':d<7?'#ff8a65':d<15?'var(--warn)':'var(--ok)';
 const ehFalta=x=>['ZERADO','REPOR','ATENCAO'].includes(stk(x.status));
+/* avisos do topo: tecido para comprar e conferência dos dias de venda lançados */
+function lgAvisosHoje(){let h='';const T=D.tecido,F=((T&&T.comprar)||[]).filter(c=>+c.falta>0);
+  if(F.length)h+=`<div class="card" style="border-color:#b8904f" onclick="ir('tecido')"><div class="row sp"><b>Comprar tecido</b><span class="mut" style="font-size:12px">pelo próximo corte ›</span></div><div style="margin-top:4px;font-size:14px">${F.map(c=>`<b>${n0(c.falta)}</b> rolo(s) de ${esc(c.tecido)}`).join(' · ')}</div></div>`;
+  const V=(D.vendas||{}).linhas||[];if(!V.length)return h;const tem=new Set(V.map(r=>r[0])),pri=V.reduce((m,r)=>!m||r[0]<m?r[0]:m,''),falta=[];
+  const loc=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  for(let k=1;k<=14;k++){const x=new Date();x.setDate(x.getDate()-k);const w=x.getDay(),ds=loc(x);if(w===0||w===6||ds<pri)continue;if(!tem.has(ds))falta.push(ds)}
+  const ult=ultimaVenda();
+  if(falta.length)h+=`<div class="card" style="border-color:#d6a74a"><b>Conferir vendas</b><div style="font-size:13.5px;margin-top:4px">Dia útil sem venda lançada: ${falta.reverse().map(dbr).join(', ')}. Se foi feriado ou dia sem saída no Upseller, está certo.</div><div class="mut" style="font-size:12px;margin-top:4px">Vendas lançadas até ${dbr(ult)}</div></div>`;
+  return h}
 function vPainel(){
   const A=ativos(),dono=D.user.dono,est=soma(A,x=>x.estoque),prod=soma(A,x=>x.producao),med=soma(A,x=>x.media),mes=soma(D.estoque,x=>x.mes);
   const cob=med?est/med:0,pos=Math.min(98,cob/30*100);
@@ -329,6 +342,7 @@ function vPainel(){
   <div class="sub">+${n0(prod)} na oficina · vendendo ${n0(med)} por dia${dono?' · '+brl(soma(D.estoque,x=>x.valor))+' em custo':''}</div>
   <div class="cov"><span>Cobertura</span><b style="color:${corDias(cob)};font-size:14px">${n0(cob)} dias</b></div>
   <div class="gauge"><i style="left:${pos}%"></i></div><div class="row sp mut" style="font-size:10px;margin-top:4px"><span>0</span><span style="margin-left:14%">7</span><span style="margin-left:10%">15</span><span>30+ dias</span></div></div>`;
+  h+=lgAvisosHoje();
   if(pushOk()&&!pushAtivo()&&Notification.permission!=='denied')h+=`<button class="todo" style="border-color:#4a3d28" onclick="ir('avisos')"><span class="ic" style="background:#2a241b">🔔</span><span class="tx"><b>Ligar avisos no celular</b><small>Estoque, corte, oficina e vendas no horário que quiser</small></span><span class="ar">›</span></button>`;
   h+=`<div class="stt">${[['ZERADO','Zerados','#ff8a65'],['REPOR','Repor','#f5916b'],['ATENCAO','Atenção','var(--warn)'],['OK','OK','var(--ok)']].map(([k,t,c])=>`<button onclick="FS='${k==='OK'?'Todos':'FALTA'}';FMOD='Todos';ir('estoque')"><b style="color:${c}">${cnt(k)}</b>${t}</button>`).join('')}</div>`;
   // o que fazer agora
@@ -411,10 +425,11 @@ let CH=null;
 function chLoad(){if(CH)return;try{CH=JSON.parse(getStore('est_chat_'+PIN)||'[]')}catch(e){CH=[]}}
 function chSave(){store('est_chat_'+PIN,JSON.stringify(CH.slice(-40)))}
 function sugestoes(){return ['O que falta?','Alertas','Próximo corte','Vendas de ontem','Vendas 7 dias','Mais vendidos','Parados','Lotes na oficina'].concat(D.user.dono?['Quanto devo às oficinas?']:[]).concat(['Piranha','Limpar conversa'])}
+function mascote(cl){return`<svg viewBox="0 0 100 100" ${cl?`class="${cl}"`:""} aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#1d1a14" stroke="#c9a24d" stroke-width="4"/><line x1="50" y1="14" x2="50" y2="24" stroke="#c9a24d" stroke-width="3"/><circle cx="50" cy="12" r="4.5" fill="#f0c95c"/><rect x="24" y="24" width="52" height="42" rx="14" fill="#c9a24d"/><rect x="31" y="32" width="38" height="24" rx="9" fill="#14120e"/><circle cx="42" cy="44" r="5" fill="#8fae6b"/><circle cx="58" cy="44" r="5" fill="#8fae6b"/><path d="M44 51 Q50 55 56 51" stroke="#8fae6b" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M30 70 h40 l-4 14 h-32z" fill="#c9a24d"/><path d="M42 72 L50 82 L58 72" stroke="#14120e" stroke-width="3" fill="none"/></svg>`}
 function vAssist(){chLoad();
   let h='<div class="chat" id="chat">';
-  if(!CH.length)h+=`<div class="msg bot"><h4>Assistente do estoque</h4>Pergunte do seu jeito. Exemplos:<br>• <b>quanto tem de malta preto r1</b><br>• <b>o que falta</b> ou <b>o que falta de mulc</b><br>• <b>próximo corte</b><br>• <b>vendas de ontem</b>, <b>vendas 15 dias de ret</b><br>• <b>lotes na oficina</b>${D.user.dono?'<br>• <b>quanto devo às oficinas</b>':''}</div>`;
-  h+=CH.map((m,i)=>`<div class="msg ${m.eu?'eu':'bot'}"${m.eu?'':` onclick="if(!event.target.closest('.go,a,button'))falar(CH[${i}].h)" title="Toque para ouvir"`}>${m.eu?esc(m.t):m.h}</div>`).join('')+'</div>';
+  if(!CH.length)h+=`<div class="bav">${mascote()}<div class="msg bot"><h4>Vértice, o assistente do estoque</h4>Pergunte do seu jeito. Exemplos:<br>• <b>quanto tem de malta preto r1</b><br>• <b>o que falta</b> ou <b>o que falta de mulc</b><br>• <b>próximo corte</b><br>• <b>vendas de ontem</b>, <b>vendas 15 dias de ret</b><br>• <b>lotes na oficina</b>${D.user.dono?'<br>• <b>quanto devo às oficinas</b>':''}</div></div>`;
+  h+=CH.map((m,i)=>m.eu?`<div class="msg eu">${esc(m.t)}</div>`:`<div class="bav">${mascote()}<div class="msg bot" onclick="if(!event.target.closest('.go,a,button'))falar(CH[${i}].h)" title="Toque para ouvir">${m.h}</div></div>`).join('')+'</div>';
   h+=`<div class="cbar"><div class="sg">${sugestoes().map(t=>`<button onclick="pergAssist('${t}')">${t}</button>`).join('')}</div><form onsubmit="event.preventDefault();const i=$('#cq');const v=i.value;i.value='';pergAssist(v)"><input id="cq" placeholder="Pergunte ou toque no 🎤" autocomplete="off" enterkeyhint="send"><button type="button" id="mic" class="mic" onclick="ouvir()" aria-label="Falar">🎤</button><button>Enviar</button></form></div>`;
   return h;
 }
@@ -1067,7 +1082,7 @@ function vRecibo(){
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&D&&PIN){const u=+getStore('est_t')||0;if(Date.now()-u>60000)carregar()}});
 if('serviceWorker' in navigator){const tinha=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});
   let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tinha||rec)return;rec=true;if(!$('#modal').innerHTML&&!$('#cfm').innerHTML&&!fila().length)location.reload();else toast('Nova versão pronta — feche e abra o app')})}
-(function(){const p=getStore('est_pin');if(p){$('#pin').value=p;entrar()}$('#pin').addEventListener('keydown',e=>{if(e.key==='Enter')entrar()})})();
+(function(){const p=getStore('est_pin');const lgL=p?[]:lgPins();(async()=>{if(p){$('#pin').value=p;entrar();return}for(const q of lgL){$('#pin').value=q;await entrar();if(getStore('est_pin'))return}$('#pin').value='';const le=$('#lerr');if(le)le.textContent=''})();$('#pin').addEventListener('keydown',e=>{if(e.key==='Enter')entrar()})})();
 </script>
 </body>
 </html>
