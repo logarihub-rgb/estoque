@@ -195,7 +195,7 @@ nav button{position:relative}nav .bdg{position:absolute;top:4px;left:calc(50% + 
 .tile.vz{opacity:.25}
 .leg{display:flex;gap:12px;justify-content:center;font-size:11px;color:var(--mut);margin:4px 0 12px}.leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 /* assistente */
-.chat{display:flex;flex-direction:column;gap:8px;padding-bottom:130px;min-height:calc(100vh - 290px);min-height:calc(100dvh - 290px);justify-content:flex-end}
+.chat{display:flex;flex-direction:column;gap:8px;padding-bottom:130px;min-height:calc(100vh - 160px);min-height:calc(100dvh - 160px);justify-content:flex-end}
 .bav{display:flex;gap:8px;align-items:flex-end}.bav svg{width:30px;height:30px;flex:none}
 .msg{max-width:88%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.45;white-space:normal}
 .msg.eu{align-self:flex-end;background:var(--acc);color:var(--acc-ink);border-bottom-right-radius:4px;font-weight:600}
@@ -247,6 +247,7 @@ nav{isolation:isolate}
 nav button.on{color:var(--gold)!important}
 main.lg-in{animation:lgFoco .42s cubic-bezier(.2,.8,.2,1) both}
 main.lg-in>*{animation:lgSobe .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}
+main.lg-in:has(.cbar),main.lg-in:has(.cbar)>*{animation:none!important;filter:none!important;transform:none!important}
 @keyframes lgFoco{from{filter:blur(8px);opacity:.35}to{filter:none;opacity:1}}
 @keyframes lgSobe{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
 .lg-wipe{position:fixed;inset:-20%;z-index:60;background:#0c0b0a;transform:translateX(-130%) skewX(-18deg);pointer-events:none}
