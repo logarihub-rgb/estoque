@@ -667,7 +667,7 @@ function vPainel(){
   const cnt=k=>A.filter(x=>stk(x.status)===k).length;
   let h=lgSaudacao(D.user.nome)+`<div class="lg-sub">${n0(cnt('ZERADO'))} zerados · ${n0(cnt('REPOR'))} para repor</div><div class="hero"><div class="row sp"><span class="hl">Estoque pronto</span><span class="hl">${n0(mes)} vendidas no mês</span></div>
   <div class="num">${n0(est)} <span style="font:600 15px Inter,sans-serif;color:var(--mut)">peças</span></div>
-  <div class="sub">+${n0(prod)} na oficina · vendendo ${n0(med)} por dia${dono?' · '+brl(soma(D.estoque,x=>x.valor))+' em custo':''}</div>
+  <div class="sub">+${n0(prod)} na oficina${filaCorte().pc?' · ~'+n0(filaCorte().pc)+' na fila do corte':''} · vendendo ${n0(med)} por dia${dono?' · '+brl(soma(D.estoque,x=>x.valor))+' em custo':''}</div>
   <div class="cov"><span>Cobertura</span><b style="color:${corDias(cob)};font-size:14px">${n0(cob)} dias</b></div>
   <div class="gauge"><i style="left:${pos}%"></i></div><div class="row sp mut" style="font-size:10px;margin-top:4px"><span>0</span><span style="margin-left:14%">7</span><span style="margin-left:10%">15</span><span>30+ dias</span></div></div>`;
   h+=lgAvisosHoje();
@@ -676,6 +676,7 @@ function vPainel(){
   // o que fazer agora
   const urg=A.filter(ehFalta).sort((a,b)=>(a.dias??-1)-(b.dias??-1));
   h+=`<div class="sec-t"><span>O que fazer agora</span>${urg.length>5?`<button onclick="ir('alertas')">Ver todos (${urg.length}) ›</button>`:''}</div>`;
+  {const F=filaCorte();if(F.L.length)h+=`<div class="card"><div class="k">Na fila do corte</div>${F.L.map(o=>`<div class="row sp" style="font-size:13.5px;margin:6px 0"><span><b>${esc(o.cod)}</b> · ${esc(o.modelo)} · ${Object.entries(o.cores).map(([c,n])=>c+' '+n).join(', ')}</span><span class="mut">~${n0(o.est)} pç</span></div>`).join('')}<div class="mut" style="font-size:11.5px">Estimativa pelos rolos. A quantidade certa entra quando a Sandel termina o corte.</div></div>`}
   h+=urg.length?urg.slice(0,5).map(x=>{const k=stk(x.status);return `<button class="todo" onclick="detSku('${x.sku}')"><span class="ic lgt">${lgPeca(x.modelo,COR_HEX[x.cor]||'#555',32)}<em class="s-${k}">${n0(x.estoque)}</em></span><span class="tx"><b>${esc(x.modelo)} ${tamCurto(x.tam)} · ${esc(x.cor)}</b><small>${k==='ZERADO'?(x.producao?n0(x.producao)+' na oficina — cobrar entrega':'zerado, nada na oficina'):(x.dias==null?'—':n0(x.dias)+' dias de estoque')}${x.sugestao?' · produzir '+n0(x.sugestao):''}</small></span><span class="ar">›</span></button>`}).join(''):'<div class="todo"><span class="ic s-OK">✓</span><span class="tx"><b>Tudo em dia</b><small>Nenhum SKU faltando</small></span></div>';
   // vendas 7 dias
   const p=vendasPer(7),ant=vendasRange(addDias(p.ini,-7),addDias(p.ini,-1)),ta=soma(ant,r=>r[2]),vr=ta?(p.tot/ta-1)*100:null;
@@ -760,6 +761,12 @@ function vAvisos(){
 let CH=null;
 function chLoad(){if(CH)return;try{CH=JSON.parse(getStore('est_chat_'+PIN)||'[]')}catch(e){CH=[]}}
 function chSave(){store('est_chat_'+PIN,JSON.stringify(CH.slice(-40)))}
+/* ordens Log-P do app Produção que já foram para a fila do corte (ainda sem lote cortado) */
+function filaCorte(){const P=D.prodapp||{},L=[];let pc=0;const cp=c=>{const x=String(c||'').toLowerCase();return /marinho|azul/.test(x)?'Azul':/preto/.test(x)?'Preto':/marrom/.test(x)?'Marrom':/branco/.test(x)?'Branco':''};
+  Object.keys(P).filter(k=>/^e-/.test(k)).forEach(k=>{const e=P[k];if(!e||e.lote||e.cancel||!e.cod)return;const cores={};
+    (e.rolos||[]).forEach(r=>{const c=cp(r.cor);if(c)cores[c]=(cores[c]||0)+1});Object.entries(e.cores||{}).forEach(([c,n])=>{if(!(e.rolos||[]).length)cores[c]=(cores[c]||0)+n});
+    const rol=Object.values(cores).reduce((s,n)=>s+n,0),est=rol*((typeof RENDE!=='undefined'&&RENDE[e.modelo])||120);pc+=est;L.push({cod:e.cod,modelo:e.modelo,data:e.data,cores,rol,est})});
+  return {L,pc}}
 function sugestoes(){return ['O que falta?','Alertas','Próximo corte','Vendas de ontem','Vendas 7 dias','Mais vendidos','Parados','Lotes na oficina'].concat(D.user.dono?['Quanto devo às oficinas?']:[]).concat(['Piranha','Limpar conversa'])}
 function mascote(cl){return`<svg viewBox="0 0 100 100" ${cl?`class="${cl}"`:""} aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#1d1a14" stroke="#c9a24d" stroke-width="4"/><line x1="50" y1="14" x2="50" y2="24" stroke="#c9a24d" stroke-width="3"/><circle cx="50" cy="12" r="4.5" fill="#f0c95c"/><rect x="24" y="24" width="52" height="42" rx="14" fill="#c9a24d"/><rect x="31" y="32" width="38" height="24" rx="9" fill="#14120e"/><circle cx="42" cy="44" r="5" fill="#8fae6b"/><circle cx="58" cy="44" r="5" fill="#8fae6b"/><path d="M44 51 Q50 55 56 51" stroke="#8fae6b" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M30 70 h40 l-4 14 h-32z" fill="#c9a24d"/><path d="M42 72 L50 82 L58 72" stroke="#14120e" stroke-width="3" fill="none"/></svg>`}
 function vAssist(){chLoad();
