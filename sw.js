@@ -1,11 +1,11 @@
-const C='estoque-v16';
+const C='estoque-v17';
 const ARQ=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
 const FONTES=/fonts\.(googleapis|gstatic)\.com/;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(ARQ.map(x=>new Request(x,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('estoque-')).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{
   const r=e.request,u=new URL(r.url);
-  if(r.method!=='GET')return;
+  if(r.method!=='GET'||/\.png$/.test(u.pathname))return;
   // fontes: guarda para sempre (abrem na hora, até sem internet)
   if(FONTES.test(u.hostname)){e.respondWith(caches.match(r).then(m=>m||fetch(r).then(n=>{const cp=n.clone();caches.open(C).then(c=>c.put(r,cp));return n})));return}
   if(u.origin!==location.origin)return;
