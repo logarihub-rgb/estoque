@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0c0b0a">
+<title>Logari · Estoque</title>
+<style>
+:root{--bg:#0c0b0a;--card:#16140f;--line:#2c271f;--ink:#efe8da;--mut:#9a907e;--acc:#c9a45c;--ok:#7fb069;--warn:#e0a03a;--bad:#d9634f;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,system-ui,'Segoe UI',Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0c0b0aee;border-bottom:1px solid var(--acc);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(6px)}
+header b{font:800 17px var(--serif);letter-spacing:3px;color:var(--acc)}header span{font-size:12px;color:var(--mut);text-align:right}
+main{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+.k{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.c .n{font:800 24px var(--serif);margin-top:2px;font-variant-numeric:lining-nums}
+.c.hi{border-color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:10px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:8px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:var(--mut)}
+.bars i{display:block;width:100%;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:6px 12px;font:inherit;font-size:13px}
+.chips button.on{background:var(--acc);color:#1a1408;border-color:var(--acc);font-weight:700}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums lining-nums}
+th{font-size:11px;font-weight:600;color:var(--mut);text-align:right;padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+h3{font:800 16px var(--serif);color:var(--acc);margin:0 0 4px;display:flex;justify-content:space-between}
+h3 small{font:400 12px system-ui;color:var(--mut)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid #555}
+.b{color:var(--bad);font-weight:700}.w{color:var(--warn);font-weight:700}.mut{color:var(--mut)}
+.msg{text-align:center;color:var(--mut);padding:60px 10px}
+@media(max-width:560px){.cards{grid-template-columns:repeat(2,1fr)}td,th{padding:7px 4px}.hide-s{display:none}}
+</style>
+</head>
+<body>
+<header><b>LOGARI</b><span id="at">carregando…</span></header>
+<main id="m"><p class="msg">Carregando o estoque…</p></main>
+<script>
+const API='https://script.google.com/macros/s/AKfycbxjWT6DQ8x0DDpiM90QPeMKbzM9Na9yrV9I9Bj7ushiWNXoiAdPK_FuQ59IovZHwVpDEw/exec';
+const NOME={Mulc:'Mula manca',Malta:'Gola alta',Ret:'Regata',Biq:'Biquíni',Goca:'Gola careca'};
+const HEX={Preto:'#1d1d1d',Azul:'#1f4fa0',Marrom:'#6b4226',Branco:'#f4f1ea'};
+const $=s=>document.querySelector(s),n0=v=>Math.round(v||0).toLocaleString('pt-BR');
+const br=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'';
+const tamC=t=>String(t||'').split(' ')[0];
+let K='',R=null,F='Todos';
+try{K=new URLSearchParams(location.search).get('k')||localStorage.getItem('lg_gk')||'';if(K)localStorage.setItem('lg_gk',K)}catch(e){}
+function addDias(d,n){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)}
+async function carregar(){
+  if(!K){$('#m').innerHTML='<p class="msg">Link incompleto. Peça o link certo para a Logari.</p>';$('#at').textContent='';return}
+  try{const r=await (await fetch(API,{method:'POST',body:JSON.stringify({action:'gestor_dados',k:K})})).json();
+    if(!r.ok)throw new Error(r.erro||'erro');R=r;try{localStorage.setItem('lg_gd',JSON.stringify(r))}catch(e){}desenha()}
+  catch(e){try{const c=JSON.parse(localStorage.getItem('lg_gd')||'null');if(c){R=c;desenha();$('#at').textContent+=' · sem conexão';return}}catch(x){}
+    $('#m').innerHTML='<p class="msg">'+(/inv/i.test(e.message)?'Este link não vale mais. Peça um novo para a Logari.':'Não consegui carregar agora. Tente de novo em instantes.')+'</p>'}
+}
+function desenha(){
+  const ult=R.ultimaVenda||R.hoje,ini7=addDias(ult,-6),ini30=addDias(ult,-29);
+  const V={};let d7=0,d30=0,dU=0;const dia={};
+  R.vendas.forEach(([d,s,q])=>{dia[d]=(dia[d]||0)+q;if(d>=ini30){d30+=q;if(d>=ini7)d7+=q;if(d===ult)dU+=q}
+    const o=V[s]=V[s]||{u:0,s7:0,s30:0};if(d>=ini30){o.s30+=q;if(d>=ini7)o.s7+=q;if(d===ult)o.u+=q}});
+  const tot=R.estoque.reduce((a,x)=>a+x.estoque,0);
+  $('#at').innerHTML='Vendas até '+br(ult)+'<br>atualizado '+R.atualizado;
+  const mods=[...new Set(R.estoque.map(x=>x.modelo))];
+  let h=`<div class="cards"><div class="c hi"><div class="k">Em estoque</div><div class="n">${n0(tot)}</div><div class="mut" style="font-size:12px">peças prontas</div></div>
+  <div class="c"><div class="k">Vendidas ${br(ult)}</div><div class="n">${n0(dU)}</div></div>
+  <div class="c"><div class="k">Últimos 7 dias</div><div class="n">${n0(d7)}</div></div>
+  <div class="c"><div class="k">Últimos 30 dias</div><div class="n">${n0(d30)}</div></div></div>`;
+  const ds=[];for(let i=13;i>=0;i--)ds.push(addDias(ult,-i));const mx=Math.max(1,...ds.map(d=>dia[d]||0));
+  h+=`<div class="box"><div class="k">Vendas por dia · últimos 14 dias</div><div class="bars">${ds.map(d=>`<div title="${br(d)}: ${n0(dia[d]||0)}"><span>${dia[d]?n0(dia[d]):''}</span><i style="height:${Math.round((dia[d]||0)/mx*70)}%"></i>${br(d).slice(0,2)}</div>`).join('')}</div></div>`;
+  h+=`<div class="chips">${['Todos'].concat(mods).map(m=>`<button class="${F===m?'on':''}" onclick="F='${m}';desenha()">${m==='Todos'?'Todos':(NOME[m]||m)}</button>`).join('')}</div>`;
+  mods.filter(m=>F==='Todos'||F===m).forEach(m=>{const L=R.estoque.filter(x=>x.modelo===m);const te=L.reduce((a,x)=>a+x.estoque,0),t30=L.reduce((a,x)=>a+((V[x.sku]||{}).s30||0),0);
+    h+=`<div class="box"><h3>${NOME[m]||m}<small>${n0(te)} em estoque · ${n0(t30)} vendidas em 30 dias</small></h3><table><tr><th>Cor / tamanho</th><th>Estoque</th><th class="hide-s">${br(ult)}</th><th>7 dias</th><th>30 dias</th><th>Dura</th></tr>`+
+    L.map(x=>{const v=V[x.sku]||{u:0,s7:0,s30:0},med=v.s30/30,dias=med>0?x.estoque/med:null,cl=x.estoque<=0?'b':dias!=null&&dias<7?'b':dias!=null&&dias<15?'w':'';
+      return `<tr><td><span class="dot" style="background:${HEX[x.cor]||'#888'}"></span>${x.cor} <span class="mut">${tamC(x.tam)}</span></td><td class="${cl}">${n0(x.estoque)}</td><td class="hide-s">${n0(v.u)}</td><td>${n0(v.s7)}</td><td>${n0(v.s30)}</td><td class="${cl}">${x.estoque<=0?'zerado':dias==null?'—':Math.floor(dias)+' d'}</td></tr>`}).join('')+`</table></div>`});
+  h+=`<p class="mut" style="font-size:12px;margin:14px 4px">"Dura" = quantos dias o estoque aguenta no ritmo de venda dos últimos 30 dias. Em vermelho: menos de 7 dias; em amarelo: menos de 15. Os números são atualizados todo dia com as vendas do dia anterior.</p>`;
+  $('#m').innerHTML=h;
+}
+carregar();
+</script>
+</body>
+</html>
