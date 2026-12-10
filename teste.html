@@ -1625,7 +1625,7 @@ function planoDados(){
     if(x.comecar&&/^\d{4}-/.test(x.comecar)&&(!o.ate||x.comecar<o.ate))o.ate=x.comecar});
   const desc=Object.values(by).map(o=>{o.tot=o.r1+o.r3+o.un;o.rolos=PRL[o.modelo]?Math.ceil(o.tot/PRL[o.modelo]):0;o.ate=o.ate||H;return o})
     .sort((a,b)=>a.ate.localeCompare(b.ate)||b.tot-a.tot);
-  const risco=A.filter(x=>ehFalta(x)).map(x=>Object.assign({},x,{me:meSku(x,V)})).sort((a,b)=>(a.dias==null?-1:a.dias)-(b.dias==null?-1:b.dias));
+  const risco=A.filter(x=>ehFalta(x)).map(x=>Object.assign({},x,{me:meSku(x,V)})).sort((a,b)=>(a.me>0?(a.dias||0):99999)-(b.me>0?(b.dias||0):99999)||a.estoque-b.estoque);
   const lotes=(D.producao.lotes||[]).filter(l=>!l.pend&&+l.falta>0);
   const mods={};A.forEach(x=>{const k=x.modelo;const o=mods[k]=mods[k]||{modelo:k,prev:0,tem:0};o.prev+=meSku(x,V)*28;o.tem+=(+x.estoque||0)+(+x.producao||0)});
   const rolCor={};desc.forEach(o=>{if(o.rolos){const c=o.cor==='Azul'?'Marinho':o.cor;rolCor[c]=(rolCor[c]||0)+o.rolos}});
