@@ -477,6 +477,14 @@ body.lg-tem-fab nav,body.lg-tem-fab nav.tabs{right:80px!important}
 .lgx-r .lgx-l{display:flex;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px;line-height:1.35}.lgx-r .lgx-l:first-child{border-top:0}
 .lgx-r .lgx-l time{color:var(--mut);font-variant-numeric:tabular-nums;flex:none;width:42px}.lgx-r .lgx-l b{color:var(--acc);font-weight:600}
 .lgx-r details{margin-top:4px}.lgx-r summary{color:var(--mut);font-size:13px;cursor:pointer}.lgx-r pre{white-space:pre-wrap;word-break:break-word;font-size:12px;color:var(--mut);margin:6px 0 0}
+.lgsz{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:8px;background:var(--acc);color:#1e1608;font:800 15px/1.3 Inter,sans-serif;letter-spacing:0;vertical-align:2px}
+.td{font-style:normal;font-weight:800;font-size:11px;margin-right:4px}.td.up{color:#8fbf7a}.td.dn{color:#ff8a65}.td.eq{color:var(--mut)}
+.lgm-t span .td{margin-left:4px}
+.lgproj{border:1px solid rgb(214 176 98/.28);border-radius:16px;padding:12px 14px;margin:0 0 12px;background:linear-gradient(160deg,rgb(214 176 98/.10),transparent 70%)}
+.lgproj .td{font-size:12px}.pj-n{display:flex;align-items:baseline;gap:8px;margin:6px 0 2px}.pj-n b{font:800 28px Inter,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.pj-n span{font-size:12px;color:var(--mut)}
+.pj-l{display:flex;gap:14px;font-size:12px;color:var(--mut)}.pj-l b{color:var(--ink,#eee)}
+.pj-a{margin-top:8px;font-size:13px;font-weight:600;color:#ffb199}.pj-a.ok{color:#8fbf7a}
+.card.hist{padding:10px 14px}
 </style>
 </head>
 <body>
@@ -624,7 +632,7 @@ function acao(a,p,otimista){const f=fila();f.push({a,p,t:Date.now()});setFila(f)
 function vFila(){const f=fila();if(!f.length)return'';const err=f.find(x=>x.erro);return`<div class="fila"><span>${f.length} lançamento${f.length>1?'s':''} ${err?'não enviado — '+esc(err.erro):'sendo salvo…'}</span>${err?`<span><button onclick="processaFila()">Tentar de novo</button> <button style="background:none;color:#f0b48a;border:1px solid #6a2f20" onclick="pergunta('Descartar os lançamentos pendentes?','Descartar',true).then(ok=>{if(ok){setFila([]);carregar(true)}})">Descartar</button></span>`:''}</div>`}
 function ir(t){TAB=t;window.scrollTo(0,0);render()}
 function abreProd(t){location.href='../producao-logari/'+(t?'#'+t:'')}
-const VIEWS={descanso:()=>vDescanso(),avisos:()=>vAvisos(),assist:()=>vAssist(),planejar:()=>vPlanejar(),oficinas:()=>vOficinas(),tecido:()=>vTecido(),relatorio:()=>vRelatorio(),etiquetas:()=>vEtiquetas(),usuarios:()=>vUsuarios(),historico:()=>vHistorico(),recibo:()=>vRecibo(),painel:()=>vPainel(),receb:()=>vReceb(),estoque:()=>vEstoque(),producao:()=>vProducao(),entregas:()=>vEntregas(),mais:()=>vMais(),config:()=>lgCfgView({pessoas:'usuarios',avisos:'avisos',ver:'estoque-v22'}),alertas:()=>vAlertas(),vendas:()=>vVendas(),resumo:()=>vResumo(),pagamento:()=>vPagamento()};
+const VIEWS={descanso:()=>vDescanso(),avisos:()=>vAvisos(),assist:()=>vAssist(),planejar:()=>vPlanejar(),oficinas:()=>vOficinas(),tecido:()=>vTecido(),relatorio:()=>vRelatorio(),etiquetas:()=>vEtiquetas(),usuarios:()=>vUsuarios(),historico:()=>vHistorico(),recibo:()=>vRecibo(),painel:()=>vPainel(),receb:()=>vReceb(),estoque:()=>vEstoque(),producao:()=>vProducao(),entregas:()=>vEntregas(),mais:()=>vMais(),config:()=>lgCfgView({pessoas:'usuarios',avisos:'avisos',ver:'estoque-v23'}),alertas:()=>vAlertas(),vendas:()=>vVendas(),resumo:()=>vResumo(),pagamento:()=>vPagamento()};
 const NAVOF={config:'mais',receb:'entregas',descanso:'mais',avisos:'mais',planejar:'mais',oficinas:'mais',tecido:'mais',relatorio:'mais',etiquetas:'mais',usuarios:'mais',historico:'mais',recibo:'mais',alertas:'mais',vendas:'mais',resumo:'mais',pagamento:'mais'};
 function render(){if(!D)return;const mb=$('#masb');if(mb&&!mb.innerHTML)mb.innerHTML=mascote();if(mb)mb.classList.toggle('on',TAB==='assist');const nt=NAVOF[TAB]||TAB;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===nt));
   const na=alertas().filter(a=>a.n>=3).length;$('#bdg').innerHTML=na?`<span class="bdg">${na}</span>`:'';
@@ -723,20 +731,20 @@ function vEstoque(){
   const A=ativos(),nf=A.filter(ehFalta).length,mods=[...new Set(A.map(x=>x.modelo))];
   return `<div class="row" style="gap:6px;margin-bottom:10px"><input class="sbox" style="margin:0;flex:1" placeholder="Buscar modelo, cor…" value="${esc(Q)}" oninput="buscaQ(this.value)"><button class="ib" aria-label="Ler etiqueta" onclick="lerQR(v=>{const x=skuPorQR(v);x?detSku(x.sku):toast('Etiqueta não reconhecida')})">📷</button><button class="ib" aria-label="Ajuste" onclick="fAjuste()">±</button></div>
   <div class="lgsum"><div><i class="ok">${LGI.caixa}</i><small>Prontas</small><b>${n0(soma(A,x=>x.estoque))}</b></div><div><i class="of">${LGI.tesoura}</i><small>Na oficina</small><b>${n0(soma(A,x=>x.producao))}</b></div><div><i class="${nf?'al':'ok'}">${LGI.alerta}</i><small>Faltando</small><b style="color:${nf?'#ff8a65':'var(--ok)'}">${nf}</b></div></div>
-  <div class="chips lgchips"><button class="${FS!=='FALTA'&&FMOD==='Todos'?'on':''}" onclick="FS='Todos';FMOD='Todos';render()">Tudo</button><button class="${FS==='FALTA'?'on':''}" onclick="FS=FS==='FALTA'?'Todos':'FALTA';render()"><span class="pt"></span>Faltando ${nf}</button>${mods.map(m=>`<button class="${FMOD===m?'on':''}" onclick="FMOD=FMOD==='${esc(m)}'?'Todos':'${esc(m)}';render()">${lgPeca(m,FMOD===m?'#1e1608':'#3a3226',20)}${esc(m)}</button>`).join('')}</div>
+  ${projCard()}<div class="chips lgchips"><button class="${FS!=='FALTA'&&FMOD==='Todos'?'on':''}" onclick="FS='Todos';FMOD='Todos';render()">Tudo</button><button class="${FS==='FALTA'?'on':''}" onclick="FS=FS==='FALTA'?'Todos':'FALTA';render()"><span class="pt"></span>Faltando ${nf}</button>${mods.map(m=>`<button class="${FMOD===m?'on':''}" onclick="FMOD=FMOD==='${esc(m)}'?'Todos':'${esc(m)}';render()">${lgPeca(m,FMOD===m?'#1e1608':'#3a3226',20)}${esc(m)}</button>`).join('')}</div>
   <div id="elist">${listaEstoque()}</div>
   <div class="leg lgleg"><span><i style="background:#ff8a65"></i>Menos de 7 dias</span><span><i style="background:var(--warn)"></i>7 a 15 dias</span><span><i style="background:var(--ok)"></i>Mais de 15</span><span><i class="ofi"></i>Na oficina</span></div>`;
 }
-function listaEstoque(){
+function listaEstoque(){const V7G=v7Sku();
   const l=filtraQ(D.estoque.filter(x=>(x.ativo||x.estoque>0)&&(FS!=='FALTA'||ehFalta(x))&&(FMOD==='Todos'||x.modelo===FMOD)));
   if(!l.length)return '<p class="mut" style="margin:4px">Nada encontrado.</p>';
   const niv=d=>d==null?0:Math.max(4,Math.min(100,d/30*100));
   return grupos(l).map(g=>{const it=Object.values(g.itens),e=soma(it,x=>x.estoque),m=soma(it,x=>x.media),d=m?e/m:null,of=soma(it,x=>x.producao);
-    return `<div class="lgm"><div class="lgm-h">${lgPeca(g.modelo,'#2e271c',40,'lgm-i')}<div class="lgm-t"><b>${esc(g.modelo)}</b><span>${esc(tamCurto(g.tam))}${of?` · +${n0(of)} na oficina`:''}</span></div><div class="lgm-r"><b>${n0(e)}</b><small>peças</small></div>${d!=null?`<span class="lgm-d" style="--c:${corDias(d)}">${n0(d)}<small>dias</small></span>`:''}</div>
+    return `<div class="lgm"><div class="lgm-h">${lgPeca(g.modelo,'#2e271c',40,'lgm-i')}<div class="lgm-t"><b>${esc(g.modelo)}<em class="lgsz">${esc(tamCurto(g.tam))}</em></b><span>${esc(((/\(([^)]+)\)/.exec(g.tam)||[])[1])||'')}${of?` · +${n0(of)} na oficina`:''}${tendG(it,V7G)}</span></div><div class="lgm-r"><b>${n0(e)}</b><small>peças</small></div>${d!=null?`<span class="lgm-d" style="--c:${corDias(d)}">${n0(d)}<small>dias</small></span>`:''}</div>
     ${CORES.map(c=>{const x=g.itens[c];
       if(!x)return `<div class="lgl vz">${lgPeca(g.modelo,COR_HEX[c],32)}<span class="cn">${c}</span><span class="q">–</span><span class="nv"></span><span class="dd">não tem</span></div>`;
       const k=stk(x.status),sem=x.media?x.estoque/x.media:null,ofd=x.media&&x.producao?Math.min(100-niv(x.dias),x.producao/x.media/30*100):0;
-      return `<button class="lgl s-${k}" onclick="detSku('${x.sku}')">${lgPeca(g.modelo,COR_HEX[c],32)}<span class="cn">${c}${k==='ZERADO'?'<em class="tg z">zerado</em>':k==='REPOR'?'<em class="tg r">repor já</em>':k==='ATENCAO'?'<em class="tg a">atenção</em>':''}</span><span class="q" style="${k==='ZERADO'||k==='REPOR'?'color:#ff8a65':''}">${n0(x.estoque)}</span><span class="nv"><i style="width:${niv(x.dias)}%;--c:${corDias(x.dias)}"></i>${ofd>0?`<u style="width:${Math.max(3,ofd)}%"></u>`:''}</span><span class="dd">${x.dias==null?'sem venda':n0(x.dias)+' dias'}${x.producao?` <b>+${n0(x.producao)}</b>`:''}</span></button>`}).join('')}</div>`}).join('');
+      return `<button class="lgl s-${k}" onclick="detSku('${x.sku}')">${lgPeca(g.modelo,COR_HEX[c],32)}<span class="cn">${c}${k==='ZERADO'?'<em class="tg z">zerado</em>':k==='REPOR'?'<em class="tg r">repor já</em>':k==='ATENCAO'?'<em class="tg a">atenção</em>':''}</span><span class="q" style="${k==='ZERADO'||k==='REPOR'?'color:#ff8a65':''}">${n0(x.estoque)}</span><span class="nv"><i style="width:${niv(x.dias)}%;--c:${corDias(x.dias)}"></i>${ofd>0?`<u style="width:${Math.max(3,ofd)}%"></u>`:''}</span><span class="dd">${tendI(x.tend)}${x.dias==null?'sem venda':n0(x.dias)+' dias'}${x.producao?` <b>+${n0(x.producao)}</b>`:''}</span></button>`}).join('')}</div>`}).join('');
 }
 
 
@@ -1056,7 +1064,7 @@ async function sEntrega(){
 // ---------- MAIS ----------
 function vMais(){
   const A=alertas(),urg=A.filter(a=>a.n>=3).length,dono=D.user.dono;
-  return lgMaisView([[['⚠️','Alertas',"ir('alertas')",urg],['📈','Vendas',"ir('vendas')"],['🗓','Resumo do mês',"ir('resumo')"]],
+  return lgMaisView([[['⚠️','Alertas',"ir('alertas')",urg],['📄','Plano de produção','planoPDF()'],['📈','Vendas',"ir('vendas')"],['🗓','Resumo do mês',"ir('resumo')"]],
     [['📄','Relatório PDF',"ir('relatorio')"],['🏷','Etiquetas QR',"ir('etiquetas')"],['🏭','App Produção ↗','abreProd()']],
     [['🔔','Avisos',"ir('avisos')"],['🤖','Vértice',"ir('assist')"],dono&&['🕘','Registro (quem fez o quê)',"ir('historico')"]],
     [['⚙️','Configurações',"ir('config')"]]]);
@@ -1590,6 +1598,106 @@ function vRegistro(){const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':
     let det='';try{const o=JSON.parse(x.det||'{}');det=Object.entries(o).map(([k,v])=>k+': '+v).join('\n')}catch(_){det=x.det||''}
     bloco+=`<div class="lgx-l"><time>${isNaN(d)?'':d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</time><div><b>${e(x.pessoa)}</b> · ${e(rgNome(x.acao))}${x.item?' · '+e(x.item):''}${det?`<details><summary>Detalhes</summary><pre>${e(det)}</pre></details>`:''}</div></div>`});
   fecha();return h+'</div>'}
+
+/* ================= TENDÊNCIA · PROJEÇÃO · PLANO DE PRODUÇÃO (PDF) ================= */
+const PRL={Mulc:160,Malta:120,Ret:120};
+const PL_SEG=300,PL_ANT=10,PL_LOTE=18; /* espelha o CONFIG da planilha */
+function v7Sku(){const fim=ultimaVenda(),ini=addDias(fim,-6),o={};vendasRange(ini,fim).forEach(r=>{o[r[1]]=(o[r[1]]||0)+(+r[2]||0)});return o}
+const meSku=(x,V)=>Math.max(+x.media||0,((V||{})[x.sku]||0)/7);
+function tendI(t){t=String(t||'');return /sub/i.test(t)?'<i class="td up" title="vendas subindo">▲</i>':/ca[ií]/i.test(t)?'<i class="td dn" title="vendas caindo">▼</i>':/est/i.test(t)?'<i class="td eq" title="vendas estáveis">●</i>':''}
+function tendG(it,V){const a=soma(it,x=>(V[x.sku]||0)/7),b=soma(it,x=>+x.media||0);if(!b)return '';const p=(a/b-1)*100;
+  return p>=15?`<i class="td up">▲ ${n0(p)}%</i>`:p<=-15?`<i class="td dn">▼ ${n0(-p)}%</i>`:`<i class="td eq">● estável</i>`}
+function projCard(){
+  const A=ativos(),V=v7Sku(),m15=soma(A,x=>+x.media||0),m7=soma(A,x=>(V[x.sku]||0)/7),me=soma(A,x=>meSku(x,V)),p=m15?(m7/m15-1)*100:0;
+  const falt=A.filter(x=>{const m=meSku(x,V);return m>0&&(x.estoque+x.producao)<m*28});
+  const cl=p>=15?'up':p<=-15?'dn':'eq';
+  return `<div class="lgproj"><div class="row sp"><span class="k" style="margin:0">Projeção · próximas 4 semanas</span><i class="td ${cl}">${p>=15?'▲ subindo':p<=-15?'▼ caindo':'● estável'} ${p?(p>0?'+':'')+n0(p)+'%':''}</i></div>
+  <div class="pj-n"><b>${n0(me*28)}</b><span>peças previstas · ≈ ${n0(me)} por dia</span></div>
+  <div class="pj-l"><span>Últimos 7 dias <b>${n0(m7)}/dia</b></span><span>Média 15 dias <b>${n0(m15)}/dia</b></span></div>
+  ${falt.length?`<div class="pj-a">⚠️ ${falt.length} SKU${falt.length>1?'s':''} acaba${falt.length>1?'m':''} antes de 4 semanas, mesmo contando a oficina</div>`:'<div class="pj-a ok">✅ Estoque + oficina cobrem as 4 semanas</div>'}
+  <button class="btn" style="margin:10px 0 0" onclick="planoPDF()">📄 Plano de produção (PDF)</button></div>`}
+
+/* ---- dados do plano ---- */
+function planoDados(){
+  const H=hoje(),A=ativos(),V=v7Sku(),by={};
+  A.forEach(x=>{if(!(+x.sugestao>0))return;const k=x.modelo+'|'+x.cor;const o=by[k]=by[k]||{modelo:x.modelo,cor:x.cor,r1:0,r3:0,un:0,ate:null};
+    const t=tamCurto(x.tam);if(t==='R1')o.r1+=+x.sugestao;else if(t==='R3')o.r3+=+x.sugestao;else o.un+=+x.sugestao;
+    if(x.comecar&&/^\d{4}-/.test(x.comecar)&&(!o.ate||x.comecar<o.ate))o.ate=x.comecar});
+  const desc=Object.values(by).map(o=>{o.tot=o.r1+o.r3+o.un;o.rolos=PRL[o.modelo]?Math.ceil(o.tot/PRL[o.modelo]):0;o.ate=o.ate||H;return o})
+    .sort((a,b)=>a.ate.localeCompare(b.ate)||b.tot-a.tot);
+  const risco=A.filter(x=>ehFalta(x)).map(x=>Object.assign({},x,{me:meSku(x,V)})).sort((a,b)=>(a.me>0?(a.dias||0):99999)-(b.me>0?(b.dias||0):99999)||a.estoque-b.estoque);
+  const lotes=(D.producao.lotes||[]).filter(l=>!l.pend&&+l.falta>0);
+  const mods={};A.forEach(x=>{const k=x.modelo;const o=mods[k]=mods[k]||{modelo:k,prev:0,tem:0};o.prev+=meSku(x,V)*28;o.tem+=(+x.estoque||0)+(+x.producao||0)});
+  const rolCor={};desc.forEach(o=>{if(o.rolos){const c=o.cor==='Azul'?'Marinho':o.cor;rolCor[c]=(rolCor[c]||0)+o.rolos}});
+  return{H,desc,risco,lotes,mods:Object.values(mods),rolCor,V}}
+const quando=(d,H)=>d<H?'HOJE (atrasado)':d===H?'HOJE':dbr(d);
+
+/* ---- PDF ---- */
+function ldS(u){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${u}"]`))return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('sem conexão'));document.head.appendChild(s)})}
+async function planoPDF(){
+  loading(true);let file;
+  try{
+    await ldS('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');await ldS('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js');
+    const P=planoDados(),J=window.jspdf.jsPDF,doc=new J({unit:'mm',format:'a4'}),W=210,M=14;
+    const OURO=[184,144,79],TINTA=[30,26,20],CINZA=[120,112,100],VERM=[196,85,59],AMAR=[214,167,74],VERDE=[110,140,80];
+    let y=16;
+    doc.setFillColor(...TINTA);doc.rect(0,0,W,30,'F');
+    doc.setTextColor(...OURO);doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text('Plano de produção',M,y+2);
+    doc.setFontSize(10);doc.setTextColor(235,228,214);doc.setFont('helvetica','normal');
+    doc.text('LOGARI · '+dbr(P.H)+'/'+P.H.slice(0,4),M,y+9);
+    doc.text(`Segurança ${PL_SEG} peças por SKU · antecedência ${PL_ANT} dias · lote cobre ${PL_LOTE} dias de venda`,W-M,y+9,{align:'right'});
+    y=38;
+    const tit=(t,c)=>{if(y>262){doc.addPage();y=16}doc.setFillColor(...(c||OURO));doc.rect(M,y-4.2,2,6,'F');doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...TINTA);doc.text(t,M+4,y);y+=3};
+    const tab=(head,body,opt)=>{doc.autoTable(Object.assign({startY:y,head:[head],body,margin:{left:M,right:M},theme:'grid',
+      styles:{font:'helvetica',fontSize:10,cellPadding:2.2,textColor:TINTA,lineColor:[225,218,205],lineWidth:.2},
+      headStyles:{fillColor:[245,239,228],textColor:TINTA,fontStyle:'bold'},alternateRowStyles:{fillColor:[252,250,246]}},opt||{}));y=doc.lastAutoTable.finalY+9};
+    /* resumo */
+    const nR=P.desc.reduce((s,o)=>s+o.rolos,0),nP=P.desc.reduce((s,o)=>s+o.tot,0),hj=P.desc.filter(o=>o.ate<=P.H);
+    const box=(x,w,n,l,c)=>{doc.setDrawColor(225,218,205);doc.setFillColor(252,250,246);doc.roundedRect(x,y,w,20,2,2,'FD');doc.setFont('helvetica','bold');doc.setFontSize(17);doc.setTextColor(...(c||TINTA));doc.text(String(n),x+4,y+9);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...CINZA);doc.text(l,x+4,y+15.5)};
+    const bw=(W-2*M-9)/4;
+    box(M,bw,n0(nR),'rolos para descansar',hj.length?VERM:TINTA);box(M+bw+3,bw,n0(nP),'peças a produzir');
+    box(M+2*(bw+3),bw,n0(P.risco.length),'SKUs em alerta',P.risco.length?AMAR:VERDE);box(M+3*(bw+3),bw,n0(P.lotes.reduce((s,l)=>s+(+l.falta||0),0)),'peças na oficina');
+    y+=29;
+    /* 1 */
+    tit('1. Pôr tecido para descansar',VERM);
+    if(P.desc.filter(o=>o.rolos).length)tab(['Até quando','Modelo','Cor','R1 (P/M)','R3 (G)','Peças','Rolos'],P.desc.filter(o=>o.rolos).map(o=>[quando(o.ate,P.H),o.modelo,o.cor==='Azul'?'Azul (Marinho)':o.cor,o.r1?n0(o.r1):'–',o.r3?n0(o.r3):'–',n0(o.tot),n0(o.rolos)]),
+      {columnStyles:{0:{fontStyle:'bold'},6:{fontStyle:'bold',halign:'center'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'}},
+       didParseCell:d=>{if(d.section==='body'&&d.column.index===0&&/HOJE/.test(d.cell.raw))d.cell.styles.textColor=VERM}});
+    else{doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...VERDE);doc.text('Nada para descansar agora. Estoque + oficina cobrem a segurança.',M,y+3);y+=10}
+    const rc=Object.entries(P.rolCor);
+    if(rc.length){doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(...CINZA);doc.text('Rolos por cor de tecido: '+rc.map(([c,n])=>c+' '+n).join(' · ')+'   (confira o estoque no app Tecido)',M,y-3);y+=4}
+    const sem=P.desc.filter(o=>!o.rolos);
+    if(sem.length){tit('Produzir sem rolo (biquíni)');tab(['Até quando','Modelo','Cor','Peças'],sem.map(o=>[quando(o.ate,P.H),o.modelo,o.cor,n0(o.tot)]))}
+    /* 2 */
+    tit('2. SKUs em alerta',AMAR);
+    if(P.risco.length)tab(['SKU','Estoque','Na oficina','Venda/dia','Tendência','Acaba em','Status'],P.risco.map(x=>[`${x.modelo} ${tamCurto(x.tam)} ${x.cor}`,n0(x.estoque),x.producao?n0(x.producao):'–',n1(x.me),String(x.tend||'—').replace(/^[^A-Za-zÀ-ú—]+/,''),x.acaba?dbr(x.acaba):(x.dias!=null?n0(x.dias)+' dias':'–'),String(x.status||'')]),
+      {columnStyles:{0:{fontStyle:'bold'},1:{halign:'right'},2:{halign:'right'},3:{halign:'right'}},
+       didParseCell:d=>{if(d.section==='body'&&d.column.index===6){const t=String(d.cell.raw);d.cell.styles.textColor=/ZERADO|REPOR/.test(t)?VERM:AMAR;d.cell.styles.fontStyle='bold'}
+         if(d.section==='body'&&d.column.index===4){const t=String(d.cell.raw);if(/sub/.test(t))d.cell.styles.textColor=VERDE;if(/ca/.test(t))d.cell.styles.textColor=VERM}}});
+    else{doc.setFontSize(10);doc.setTextColor(...VERDE);doc.text('Nenhum SKU em alerta.',M,y+3);y+=10}
+    /* 3 */
+    tit('3. Na oficina');
+    if(P.lotes.length)tab(['Lote','Corte','Dias','Peças cortadas','Falta chegar'],P.lotes.map(l=>[l.lote,l.data?dbr(l.data):'–',l.data?n0(difDias(P.H,l.data)):'–',n0(l.totalCortadas),n0(l.falta)]),{columnStyles:{0:{fontStyle:'bold'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right',fontStyle:'bold'}}});
+    else{doc.setFontSize(10);doc.setTextColor(...CINZA);doc.text('Nenhum lote na oficina.',M,y+3);y+=10}
+    /* 4 */
+    tit('4. Projeção das próximas 4 semanas');
+    tab(['Modelo','Vendas previstas','Estoque + oficina','Sobra / falta'],P.mods.filter(m=>m.prev>0||m.tem>0).map(m=>{const d=m.tem-m.prev;return[m.modelo,n0(m.prev),n0(m.tem),(d>=0?'+':'')+n0(d)]}),
+      {columnStyles:{0:{fontStyle:'bold'},1:{halign:'right'},2:{halign:'right'},3:{halign:'right',fontStyle:'bold'}},didParseCell:d=>{if(d.section==='body'&&d.column.index===3)d.cell.styles.textColor=/^-/.test(d.cell.raw)?VERM:VERDE}});
+    if(y>250){doc.addPage();y=16}
+    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...CINZA);
+    doc.text(doc.splitTextToSize(`Como o plano é feito: venda/dia = a maior entre a média dos últimos 7 dias e a de 15 dias (pega Piranha e alta de vendas). O SKU entra em "repor" quando estoque + oficina fica abaixo de ${PL_SEG} + venda/dia × ${PL_ANT} dias. A quantidade leva o SKU de volta a ${PL_SEG} + ${PL_ANT} + ${PL_LOTE} dias de venda, já descontando o que está na oficina. Rolos: Mulc 160 peças, Malta e Regata 120.`,W-2*M),M,y);
+    const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(160);doc.text('LOGARI · Plano de produção · '+dbr(P.H)+' · página '+i+'/'+n,W/2,290,{align:'center'})}
+    file=new File([doc.output('blob')],`Plano de produção ${P.H}.pdf`,{type:'application/pdf'});
+  }catch(e){loading(false);return toast('Não gerou o PDF: '+e.message)}
+  loading(false);PLF=file;
+  const pode=navigator.canShare&&navigator.canShare({files:[file]});
+  open_(`<h2>📄 Plano de produção</h2><p class="mut" style="margin:0 0 10px">PDF pronto.</p>${pode?'<button class="btn" onclick="plShare()">Compartilhar</button>':''}<button class="btn ${pode?'sec':''}" onclick="plAbre()">Abrir / baixar</button>`);
+}
+let PLF=null;
+async function plShare(){try{await navigator.share({files:[PLF],title:PLF.name})}catch(e){if(e.name!=='AbortError')toast('Não deu para compartilhar')}}
+function plAbre(){const u=URL.createObjectURL(PLF),a=document.createElement('a');a.href=u;a.download=PLF.name;a.target='_blank';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+
+{const _vA=vAlertas;vAlertas=function(){return '<button class="btn" style="margin:0 0 12px" onclick="planoPDF()">📄 Plano de produção (PDF)</button>'+_vA()}}
 </script>
 </body>
 </html>
