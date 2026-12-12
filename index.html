@@ -668,7 +668,7 @@ async function processaFila(){
 function acao(a,p,otimista){const f=fila();f.push({a,p,t:Date.now()});setFila(f);close_();if(otimista)otimista();toast('Salvando…');render();processaFila()}
 function vFila(){const f=fila();if(!f.length)return'';const err=f.find(x=>x.erro);return`<div class="fila"><span>${f.length} lançamento${f.length>1?'s':''} ${err?'não enviado — '+esc(err.erro):'sendo salvo…'}</span>${err?`<span><button onclick="processaFila()">Tentar de novo</button> <button style="background:none;color:#f0b48a;border:1px solid #6a2f20" onclick="pergunta('Descartar os lançamentos pendentes?','Descartar',true).then(ok=>{if(ok){setFila([]);carregar(true)}})">Descartar</button></span>`:''}</div>`}
 function ir(t){TAB=t;window.scrollTo(0,0);render()}
-const VIEWS={inicio:()=>D.user.dono?vInicioP():vEstIni(),receb:()=>vReceb(),financeiro:()=>vFinanceiro(),servicos:()=>vServicos(),corte:()=>vCorte(),custos:()=>vCustos(),config:()=>lgCfgView({pessoas:'usuarios',avisos:'avisos',ver:'estoque-v25',extra:D.user.dono?'<h3>Padrões da produção</h3>'+vConfigP():''}),descanso:()=>vDescanso(),avisos:()=>vAvisos(),assist:()=>vAssist(),planejar:()=>vPlanejar(),simular:()=>vSimular(),oficinas:()=>vOficinas(),oficina:()=>vOficina(),tecido:()=>vTecido(),relatorio:()=>vRelatorio(),etiquetas:()=>vEtiquetas(),usuarios:()=>vUsuarios(),historico:()=>vHistorico(),recibo:()=>vRecibo(),painel:()=>vPainel(),estoque:()=>vEstoque(),producao:()=>vProducao(),entregas:()=>vEntregas(),mais:()=>vMais(),alertas:()=>vAlertas(),vendas:()=>vVendas(),resumo:()=>vResumo(),pagamento:()=>vPagamento()};
+const VIEWS={inicio:()=>D.user.dono?vInicioP():vEstIni(),receb:()=>vReceb(),financeiro:()=>vFinanceiro(),servicos:()=>vServicos(),corte:()=>vCorte(),custos:()=>vCustos(),config:()=>lgCfgView({pessoas:'usuarios',avisos:'avisos',ver:'estoque-v26',extra:D.user.dono?'<h3>Padrões da produção</h3>'+vConfigP():''}),descanso:()=>vDescanso(),avisos:()=>vAvisos(),assist:()=>vAssist(),planejar:()=>vPlanejar(),simular:()=>vSimular(),oficinas:()=>vOficinas(),oficina:()=>vOficina(),tecido:()=>vTecido(),relatorio:()=>vRelatorio(),etiquetas:()=>vEtiquetas(),usuarios:()=>vUsuarios(),historico:()=>vHistorico(),recibo:()=>vRecibo(),painel:()=>vPainel(),estoque:()=>vEstoque(),producao:()=>vProducao(),entregas:()=>vEntregas(),mais:()=>vMais(),alertas:()=>vAlertas(),vendas:()=>vVendas(),resumo:()=>vResumo(),pagamento:()=>vPagamento()};
 const navDe=()=>D&&D.user&&D.user.dono?Object.assign({},NAVOF,{receb:'entregas',vendas:'estoque',resumo:'estoque',relatorio:'estoque',alertas:'estoque',etiquetas:'estoque',planejar:'producao',simular:'producao',oficinas:'entregas',oficina:'entregas',tecido:'producao',descanso:'producao'}):NAVOF;
 const NAVOF={oficina:'mais',servicos:'financeiro',corte:'financeiro',custos:'financeiro',pagamento:'financeiro',config:'mais',descanso:'mais',avisos:'mais',planejar:'mais',simular:'mais',oficinas:'mais',tecido:'mais',relatorio:'mais',etiquetas:'mais',usuarios:'mais',historico:'mais',recibo:'mais',alertas:'mais',vendas:'mais',resumo:'mais'};
 function render(){if(!D)return;const mb=$('#masb');if(mb&&!mb.innerHTML)mb.innerHTML=mascote();if(mb)mb.classList.toggle('on',TAB==='assist');const NV=navDe(),nt=NV[TAB]||TAB;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===nt));
@@ -1506,16 +1506,16 @@ function RECS(){return (D&&D.receb)||(D?(D.receb=[]):[])}
 function recPend(){return RECS().filter(r=>r.status==='pendente')}
 function recVolta(){return RECS().filter(r=>r.status==='recontar')}
 function fReceb(base){
-  RB={id:base?base.id:rid(),bl:[],foto:base?base.foto:'',papel:base?base.papel:'',up:0};
+  RB={id:base?base.id:rid(),lote:base?base.lote||'':'',bl:[],foto:base?base.foto:'',papel:base?base.papel:'',up:0};
   if(base)(base.linhas||[]).forEach(l=>{const k=l.modelo+'|'+l.tam;let b=RB.bl.find(x=>x.k===k);if(!b)RB.bl.push(b={k,c:{}});b.c[l.cor]={p:l.packs,a:l.avulsas,o:l.oficina==null?'':l.oficina}});
   if(!RB.bl.length)RB.bl.push({k:'',c:{}});
   const ab=D.producao.lotes.filter(l=>+l.falta>0).map(l=>l.lote),lotes=[...new Set(ab.concat(base&&base.lote?[base.lote]:[]))];
   const ul=ab.length===1?ab[0]:'';
   open_(`<h2>Receber da oficina</h2>
   ${base&&base.dev?`<div class="card alert warn" style="margin:0 0 10px"><b>Recontar</b><div style="font-size:13.5px">${esc(base.dev.obs||'O dono pediu para recontar.')}</div></div>`:''}
-  <div class="grid2"><div><label>Data</label><input id="rdata" type="date" value="${base?base.data:hoje()}"></div><div><label>Lote</label><select id="rlote"><option value="">—</option>${lotes.map(l=>`<option value="${esc(l)}" ${l===(base?base.lote:ul)?'selected':''}>${esc(LN(l))}</option>`).join('')}</select></div></div>
+  <label>Data</label><input id="rdata" type="date" value="${base?base.data:hoje()}">
   <label>Oficina</label><select id="rofi"><option value="">Escolha a oficina</option>${ofTodas().map(o=>`<option ${base&&base.oficina===o?'selected':''}>${esc(o)}</option>`).join('')}</select>
-  <p class="mut" style="font-size:12.5px;margin:10px 2px 0">Conte os packs de 50 e as peças soltas. Em "Oficina disse", coloque o que a oficina falou ou escreveu no papel.</p>
+  <p class="mut" style="font-size:12.5px;margin:10px 2px 0">Não precisa saber o lote: o app desconta sozinho do corte mais antigo que está com essa oficina. Conte os packs de 50 e as peças soltas. Em "Oficina disse", coloque o que a oficina falou ou escreveu no papel.</p>
   <div id="rblocos"></div>
   <button class="btn sec" style="margin:10px 0 0" onclick="RB.bl.push({k:'',c:{}});rDesenha()">+ Outro modelo / tamanho</button>
   <div class="rfotos">
@@ -1550,7 +1550,7 @@ async function sReceb(){const linhas=rLinhas().filter(l=>l.total>0);
   if(!val('rofi'))return toast('Escolha a oficina que entregou');
   const tot=linhas.reduce((s,l)=>s+l.total,0);
   if(!await pergunta(`Enviar ${n0(tot)} peças para aprovação?`,'Enviar'))return;
-  const P={id:RB.id,data:val('rdata'),lote:val('rlote'),oficina:val('rofi'),obs:val('robs'),linhas,foto:RB.foto,papel:RB.papel};
+  const P={id:RB.id,data:val('rdata'),lote:RB.lote||'',oficina:val('rofi'),obs:val('robs'),linhas,foto:RB.foto,papel:RB.papel};
   acao('recebNovo',P,()=>{const L=RECS().filter(r=>r.id!==P.id);L.unshift(Object.assign({},P,{status:'pendente',por:D.user.nome,em:new Date().toISOString(),total:tot}));D.receb=L});RB=null}
 function rDifs(r){return(r.linhas||[]).map(l=>({...l,dif:l.oficina==null?null:l.total-l.oficina}))}
 function rCard(r,abre){const L=rDifs(r),tem=L.some(l=>l.dif),dono=D.user.dono,ofi=L.filter(l=>l.oficina!=null).reduce((s,l)=>s+l.oficina,0),tot=L.reduce((s,l)=>s+l.total,0);
