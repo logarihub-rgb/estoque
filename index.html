@@ -516,6 +516,17 @@ body.lg-tem-fab nav,body.lg-tem-fab nav.tabs{right:80px!important}
 .pj-l{display:flex;gap:14px;font-size:12px;color:var(--mut)}.pj-l b{color:var(--ink,#eee)}
 .pj-a{margin-top:8px;font-size:13px;font-weight:600;color:#ffb199}.pj-a.ok{color:#8fbf7a}
 .card.hist{padding:10px 14px}
+
+/* contagem de estoque */
+.ctgrid{display:grid;grid-template-columns:62px minmax(84px,1fr) 46px 44px 56px;gap:8px 5px;align-items:center;margin-top:10px}
+.ctgrid .h{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.2px;white-space:nowrap}.ctgrid .h.c{text-align:center}
+.ctgrid input{padding:9px 6px;text-align:center}.ctgrid .rc{font-size:13px;gap:5px;white-space:nowrap}.ctgrid .stp button{min-width:30px}
+.ctsis{text-align:center;font-size:13px;color:var(--mut);line-height:1.15;font-variant-numeric:tabular-nums}.ctsis small{display:block;font-weight:800;font-size:12px}
+.ctsis small.ok,.okc{color:#8fbf7a}.ctsis small.bad,.bdc{color:#ff8a65}
+.ctres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 2px}.ctres:empty{display:none}
+.ctres div{background:rgb(255 255 255/.04);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.ctres b{display:block;font:800 18px Inter,sans-serif}.ctres small{font-size:11px;color:var(--mut)}
+.ctnovo{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:6px 0 4px}.ctnovo>div{flex:1}.ctnovo small{display:block;color:var(--mut);font-size:12.5px}.ctnovo .btn{width:auto;padding:0 16px;white-space:nowrap}
+.rtt{text-align:center;font:800 17px Inter,sans-serif;color:#e2bd68;font-variant-numeric:tabular-nums}.rtt.dif{color:#ff8a65}.rtt.ok{color:#8fbf7a}
 </style>
 </head>
 <body>
@@ -684,9 +695,9 @@ async function processaFila(){
 function acao(a,p,otimista){const f=fila();f.push({a,p,t:Date.now()});setFila(f);close_();if(otimista)otimista();toast('Salvando…');render();processaFila()}
 function vFila(){const f=fila();if(!f.length)return'';const err=f.find(x=>x.erro);return`<div class="fila"><span>${f.length} lançamento${f.length>1?'s':''} ${err?'não enviado — '+esc(err.erro):'sendo salvo…'}</span>${err?`<span><button onclick="processaFila()">Tentar de novo</button> <button style="background:none;color:#f0b48a;border:1px solid #6a2f20" onclick="pergunta('Descartar os lançamentos pendentes?','Descartar',true).then(ok=>{if(ok){setFila([]);carregar(true)}})">Descartar</button></span>`:''}</div>`}
 function ir(t){TAB=t;window.scrollTo(0,0);render()}
-const VIEWS={inicio:()=>D.user.dono?vInicioP():vEstIni(),receb:()=>vReceb(),financeiro:()=>vFinanceiro(),servicos:()=>vServicos(),corte:()=>vCorte(),custos:()=>vCustos(),config:()=>lgCfgView({pessoas:'usuarios',avisos:'avisos',ver:'producao-logari-v56',extra:D.user.dono?'<h3>Padrões da produção</h3>'+vConfigP():''}),descanso:()=>vDescanso(),avisos:()=>vAvisos(),assist:()=>vAssist(),planejar:()=>vPlanejar(),simular:()=>vSimular(),oficinas:()=>vOficinas(),oficina:()=>vOficina(),tecido:()=>vTecido(),relatorio:()=>vRelatorio(),etiquetas:()=>vEtiquetas(),usuarios:()=>vUsuarios(),historico:()=>vHistorico(),recibo:()=>vRecibo(),painel:()=>vPainel(),estoque:()=>vEstoque(),producao:()=>vProducao(),entregas:()=>vEntregas(),mais:()=>vMais(),seguranca:()=>vSeguranca(),alertas:()=>vAlertas(),vendas:()=>vVendas(),resumo:()=>vResumo(),pagamento:()=>vPagamento()};
+const VIEWS={contagem:()=>vContagem(),inicio:()=>D.user.dono?vInicioP():vEstIni(),receb:()=>vReceb(),financeiro:()=>vFinanceiro(),servicos:()=>vServicos(),corte:()=>vCorte(),custos:()=>vCustos(),config:()=>lgCfgView({pessoas:'usuarios',avisos:'avisos',ver:'producao-logari-v56',extra:D.user.dono?'<h3>Padrões da produção</h3>'+vConfigP():''}),descanso:()=>vDescanso(),avisos:()=>vAvisos(),assist:()=>vAssist(),planejar:()=>vPlanejar(),simular:()=>vSimular(),oficinas:()=>vOficinas(),oficina:()=>vOficina(),tecido:()=>vTecido(),relatorio:()=>vRelatorio(),etiquetas:()=>vEtiquetas(),usuarios:()=>vUsuarios(),historico:()=>vHistorico(),recibo:()=>vRecibo(),painel:()=>vPainel(),estoque:()=>vEstoque(),producao:()=>vProducao(),entregas:()=>vEntregas(),mais:()=>vMais(),seguranca:()=>vSeguranca(),alertas:()=>vAlertas(),vendas:()=>vVendas(),resumo:()=>vResumo(),pagamento:()=>vPagamento()};
 const navDe=()=>D&&D.user&&D.user.dono?Object.assign({},NAVOF,{receb:'entregas',vendas:'estoque',resumo:'estoque',relatorio:'estoque',alertas:'estoque',etiquetas:'estoque',planejar:'producao',simular:'producao',oficinas:'entregas',oficina:'entregas',tecido:'producao',descanso:'producao'}):NAVOF;
-const NAVOF={seguranca:'mais',oficina:'mais',servicos:'financeiro',corte:'financeiro',custos:'financeiro',pagamento:'financeiro',config:'mais',descanso:'mais',avisos:'mais',planejar:'mais',simular:'mais',oficinas:'mais',tecido:'mais',relatorio:'mais',etiquetas:'mais',usuarios:'mais',historico:'mais',recibo:'mais',alertas:'mais',vendas:'mais',resumo:'mais'};
+const NAVOF={contagem:'mais',seguranca:'mais',oficina:'mais',servicos:'financeiro',corte:'financeiro',custos:'financeiro',pagamento:'financeiro',config:'mais',descanso:'mais',avisos:'mais',planejar:'mais',simular:'mais',oficinas:'mais',tecido:'mais',relatorio:'mais',etiquetas:'mais',usuarios:'mais',historico:'mais',recibo:'mais',alertas:'mais',vendas:'mais',resumo:'mais'};
 function render(){if(!D)return;const mb=$('#masb');if(mb&&!mb.innerHTML)mb.innerHTML=mascote();if(mb)mb.classList.toggle('on',TAB==='assist');const NV=navDe(),nt=NV[TAB]||TAB;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===nt));
   const dn=!!D.user.dono;$('#navfin').style.display=dn?'':'none';document.querySelectorAll('nav .sohdono').forEach(b=>b.style.display=dn?'':'none');document.querySelectorAll('nav .sohequipe').forEach(b=>b.style.display=dn?'none':'');{const hm=$('#hmais');if(hm){hm.style.display=dn?'':'none';hm.classList.toggle('on',TAB==='mais')}}
   let h='';try{h=VIEWS[TAB]()}catch(e){h='<p class="mut">Erro ao montar a tela: '+esc(e.message)+'</p>'}
@@ -1611,7 +1622,7 @@ function rtCard(x){const dono=D.user.dono,t=(x.itens||[]).reduce((s,i)=>s+(+i.qt
 async function rtAprovar(id){const x=PAPP()[id];if(!x)return;if(!await pergunta('Aprovar esta retirada? As peças saem do estoque.','Aprovar'))return;
   acao('novoAjuste',{data:x.data,motivo:x.motivo,obs:(x.obs?x.obs+' · ':'')+'pedido por '+(x.por||'equipe'),itens:x.itens},()=>(x.itens||[]).forEach(i=>{const s=skuDe(i.modelo+'|'+i.tam,i.cor);if(s)s.estoque+=i.qtd}));prodSet(id,null,'Retirada aprovada')}
 async function rtRecusar(id){if(!await pergunta('Recusar esta retirada? Nada sai do estoque.','Recusar',true))return;prodSet(id,null,'Retirada recusada')}
-const retAviso=()=>{const n=retPend().length;return n?`<div class="card alert warn" onclick="ir('${D.user.dono?'entregas':'estoque'}')"><div class="row sp"><b>${n} retirada${n>1?'s':''} ${D.user.dono?'para aprovar':'aguardando aprovação'}</b><span class="mut" style="font-size:12px">ver ›</span></div></div>`:''};
+const retAviso=()=>{const c=ctPend().length,ca=c?`<div class="card alert warn" onclick="ir('contagem')"><div class="row sp"><b>${c} contage${c>1?'ns':'m'} ${D.user.dono?'com diferença para aprovar':'esperando o dono'}</b><span class="mut" style="font-size:12px">ver ›</span></div></div>`:'';const n=retPend().length;return ca+(n?`<div class="card alert warn" onclick="ir('${D.user.dono?'entregas':'estoque'}')"><div class="row sp"><b>${n} retirada${n>1?'s':''} ${D.user.dono?'para aprovar':'aguardando aprovação'}</b><span class="mut" style="font-size:12px">ver ›</span></div></div>`:'')};
 
 /* ---------- PARTE DO ESTOQUE (quem recebe as peças) ---------- */
 function vEstIni(){
@@ -1632,8 +1643,9 @@ function vEstIni(){
 // ---------- MAIS ----------
 function vMais(){
   const dono=D.user.dono,rp=recPend().length;
-  if(!dono)return lgMaisView([[['📤','Retirada',"fAjuste('','ret')"],['🏷','Etiquetas QR',"ir('etiquetas')"]],[['🔔','Avisos',"ir('avisos')"],['🤖','Vértice',"ir('assist')"]],[['⚙️','Configurações',"ir('config')"]]]);
-  return lgMaisView([[['📥','Recebimentos',"ir('receb')",rp||''],['🏭','Oficinas',"ir('oficinas')"],['🧵','Tecido da LOGARI',"ir('tecido')"],['📊','Custo por produção',"ir('custos')"]],
+  const ctp=ctPend().length;
+  if(!dono)return lgMaisView([[['🔢','Contagem de estoque',"ir('contagem')",ctp||''],['📤','Retirada',"fAjuste('','ret')"],['🏷','Etiquetas QR',"ir('etiquetas')"]],[['🔔','Avisos',"ir('avisos')"],['🤖','Vértice',"ir('assist')"]],[['⚙️','Configurações',"ir('config')"]]]);
+  return lgMaisView([[['🔢','Contagem de estoque',"ir('contagem')",ctp||''],['📥','Recebimentos',"ir('receb')",rp||''],['🏭','Oficinas',"ir('oficinas')"],['🧵','Tecido da LOGARI',"ir('tecido')"],['📊','Custo por produção',"ir('custos')"]],
     [['🔔','Avisos',"ir('avisos')"],['🤖','Vértice',"ir('assist')"],['🕘','Registro (quem fez o quê)',"ir('historico')"],['⚙️','Configurações',"ir('config')"]]].concat(D.user.master?[[['🔐','Segurança',"ir('seguranca')"]]]:[]));
 }
 const pedidosAbertos=()=>enfestos().filter(e=>!e.lote&&!e.cancel).sort((a,b)=>String(a.cod||'').localeCompare(String(b.cod||''),undefined,{numeric:true}));
@@ -2312,6 +2324,63 @@ async function segDerrubarTodos(pid,nome){if(!await pergunta('Desconectar todos 
   try{const r=await call('segDerrubar',{pessoa:pid});SEG=r.data;close_();toast(r.msg);render()}catch(e){toast(e.message)}}
 async function segPin(lib){if(!lib&&!await pergunta('Desligar o PIN antigo? Quem ainda não tem nome e senha não vai conseguir entrar em Estoque, Produção, Caixa, Lucro e Pedidos.','Desligar',true))return;
   try{const r=await call('segPinAntigo',{liberado:lib});SEG=r.data;toast(r.msg);render()}catch(e){toast(e.message)}}
+
+/* ---------- CONTAGEM DE ESTOQUE (16/12/2026) ----------
+   A equipe conta as peças prontas da prateleira (packs de 50 + soltas). O app compara com o sistema
+   e mostra a diferença. O ajuste só entra no estoque quando o dono aprova. */
+let CT=null;
+const ctTodas=()=>{const P=PAPP();return Object.keys(P).filter(k=>/^ct-/.test(k)&&P[k]).map(k=>Object.assign({id:k},P[k])).sort((a,b)=>String(b.em||'').localeCompare(String(a.em||'')))};
+const ctPend=()=>ctTodas().filter(x=>x.status==='pendente');
+const ctSis=(k,c)=>{const[m,t]=k.split('|'),x=(D.estoque||[]).find(s=>s.modelo===m&&s.tam===t&&s.cor===c);return x?(+x.estoque||0):null};
+function fContagem(){CT={bl:[{k:''}]};open_(`<h2>Nova contagem</h2>
+  <p class="mut" style="font-size:12.5px;margin:4px 2px 0">Conte só as peças prontas da prateleira. Escolha o modelo, conte os packs de 50 e as soltas de cada cor. Cor em branco conta como 0.</p>
+  <div id="ctblocos"></div>
+  <button class="btn sec" style="margin:10px 0 0" onclick="CT.bl.push({k:'',c:{}});ctDesenha()">+ Outro modelo / tamanho</button>
+  <div id="ctres" class="ctres"></div>
+  <button class="btn" onclick="ctSalvar()">Salvar contagem</button>`);ctDesenha()}
+function ctDesenha(){const cs=combos();
+  $('#ctblocos').innerHTML=CT.bl.map((b,i)=>{b.c=b.c||{};return`<div class="bloco"><div class="row sp"><span class="k">Modelo e tamanho</span>${CT.bl.length>1?`<button class="lk" style="color:var(--bad)" onclick="CT.bl.splice(${i},1);ctDesenha()">remover</button>`:''}</div>
+  <div class="pills" style="margin-top:6px">${cs.map(c=>{const k=c.modelo+'|'+c.tam;return`<button class="${b.k===k?'on':''}" onclick="CT.bl[${i}].k='${k}';ctDesenha()">${esc(c.modelo)} ${tamCurto(c.tam)}</button>`}).join('')}</div>
+  ${b.k?`<div class="ctgrid"><span class="h">Cor</span><span class="h">Packs de 50</span><span class="h">Soltas</span><span class="h c">Contei</span><span class="h c">Sistema</span>${CORES.filter(c=>ctSis(b.k,c)!==null).map(c=>{const v=b.c[c]||{};return`<span class="rc"><span class="dot" style="background:${COR_HEX[c]}"></span>${c}</span>
+    <span class="stp"><button onclick="ctPk(${i},'${c}',-1)" aria-label="Menos um pack">−</button><b id="ctp_${i}_${c}">${v.p||0}</b><button onclick="ctPk(${i},'${c}',1)" aria-label="Mais um pack">+</button></span>
+    <input inputmode="numeric" placeholder="0" value="${v.a||''}" oninput="ctSet(${i},'${c}',this.value)">
+    <b class="rtt" id="ctt_${i}_${c}">0</b><span class="ctsis" id="cts_${i}_${c}"></span>`}).join('')}</div>`:''}</div>`}).join('');ctSoma()}
+function ctPk(i,c,d){const v=CT.bl[i].c[c]||(CT.bl[i].c[c]={});v.p=Math.max(0,(v.p||0)+d);$('#ctp_'+i+'_'+c).textContent=v.p;ctSoma()}
+function ctSet(i,c,x){const v=CT.bl[i].c[c]||(CT.bl[i].c[c]={});v.a=num(x);ctSoma()}
+function ctLinhas(){const L=[],vis={};CT.bl.forEach(b=>{if(!b.k||vis[b.k])return;vis[b.k]=1;const[modelo,tam]=b.k.split('|');
+  CORES.forEach(c=>{const s=ctSis(b.k,c);if(s===null)return;const v=b.c[c]||{},n=(v.p||0)*50+(v.a||0);L.push({modelo,tam,cor:c,contado:n,sistema:s,dif:n-s})})});return L}
+function ctSoma(){const L=ctLinhas();
+  CT.bl.forEach((b,i)=>CORES.forEach(c=>{const t=$('#ctt_'+i+'_'+c),s=$('#cts_'+i+'_'+c);if(!t)return;const v=b.c[c]||{},n=(v.p||0)*50+(v.a||0),si=ctSis(b.k,c),d=n-si;
+    t.textContent=n0(n);t.classList.toggle('ok',d===0);t.classList.toggle('dif',d!==0);
+    s.innerHTML=`${n0(si)}<small class="${d===0?'ok':'bad'}">${d===0?'✓ bate':(d>0?'+':'−')+n0(Math.abs(d))}</small>`}));
+  const r=$('#ctres');if(!r)return;if(!L.length){r.innerHTML='';return}
+  const ok=L.filter(l=>!l.dif).length,ds=L.filter(l=>l.dif),sob=ds.filter(l=>l.dif>0).reduce((s,l)=>s+l.dif,0),fal=ds.filter(l=>l.dif<0).reduce((s,l)=>s-l.dif,0);
+  r.innerHTML=`<div><b class="okc">${ok}</b><small>cores batem</small></div><div><b class="${ds.length?'bdc':'okc'}">${ds.length}</b><small>não batem</small></div><div><b>${sob?'+'+n0(sob):'0'}</b><small>sobrando</small></div><div><b>${fal?'−'+n0(fal):'0'}</b><small>faltando</small></div>`}
+async function ctSalvar(){const L=ctLinhas();if(!L.length)return toast('Escolha o modelo que você contou');
+  const ds=L.filter(l=>l.dif),tot=L.reduce((s,l)=>s+l.contado,0);
+  if(!tot&&!await pergunta('Tudo está zerado. Salvar mesmo assim?','Salvar'))return;
+  const x={data:hoje(),em:new Date().toISOString(),por:D.user.nome,linhas:L,status:ds.length?'pendente':'ok'};
+  prodSet('ct-'+uidP(),x,ds.length?(D.user.dono?'Contagem salva. Confira as diferenças para aprovar.':'Contagem enviada. O dono vai aprovar o ajuste.'):'Contagem salva: tudo bate ✓');close_()}
+function ctCard(x,abre){const ds=(x.linhas||[]).filter(l=>l.dif),dono=D.user.dono,
+  st={pendente:[dono?'Para aprovar':'Aguardando o dono','pe'],ok:['Tudo bate','ok'],aprovada:['Ajuste aprovado','ok'],recusada:['Recusada','']}[x.status]||[x.status,''];
+  const mods=[...new Set((x.linhas||[]).map(l=>l.modelo+' '+tamCurto(l.tam)))].join(', ');
+  return`<div class="card ${x.status==='pendente'?'alert warn':''}"><div class="row sp"><b>${dbr(x.data)} · ${esc(mods)}</b><span class="pill ${st[1]}">${st[0]}</span></div>
+  <div class="mut" style="font-size:12.5px;margin-top:2px">Contado por ${esc(x.por||'—')}${x.em?' às '+x.em.slice(11,16):''}${x.aprov?' · '+(x.status==='aprovada'?'aprovado':'recusado')+' por '+esc(x.aprov.por):''}</div>
+  ${ds.length?`<div style="font-size:14px;margin-top:8px">${ds.map(l=>`<div class="row sp"><span><span class="dot" style="background:${COR_HEX[l.cor]||'#888'}"></span> ${esc(l.modelo)} ${tamCurto(l.tam)} ${esc(l.cor)} <small class="mut">contei ${n0(l.contado)} · sistema ${n0(l.sistema)}</small></span><b class="${l.dif>0?'okc':'bdc'}">${l.dif>0?'+':'−'}${n0(Math.abs(l.dif))}</b></div>`).join('')}</div>`:`<div class="okc" style="margin-top:6px;font-weight:600">✓ ${(x.linhas||[]).length} cores conferidas, nenhuma diferença</div>`}
+  ${abre&&dono&&x.status==='pendente'?`<button class="btn" onclick="ctAprovar('${x.id}')">Aprovar e ajustar o estoque</button><button class="btn sec" onclick="ctRecusar('${x.id}')">Recusar (contar de novo)</button>`:''}</div>`}
+async function ctAprovar(id){const x=PAPP()[id];if(!x)return;const ds=(x.linhas||[]).filter(l=>l.dif),t=ds.reduce((s,l)=>s+l.dif,0);
+  if(!await pergunta(`Ajustar ${ds.length} cor${ds.length>1?'es':''} no estoque (${t>0?'+':''}${n0(t)} peças)? A diferença é a da hora da contagem.`,'Aprovar'))return;
+  acao('novoAjuste',{data:hoje(),motivo:'Contagem/Inventário',obs:'Contagem de '+(x.por||'equipe')+' em '+dbr(x.data),itens:ds.map(l=>({modelo:l.modelo,tam:l.tam,cor:l.cor,qtd:l.dif}))},
+    ()=>ds.forEach(l=>{const s=skuDe(l.modelo+'|'+l.tam,l.cor);if(s)s.estoque+=l.dif}));
+  prodSet(id,Object.assign({},x,{status:'aprovada',aprov:{por:D.user.nome,em:new Date().toISOString()}}),'Ajuste da contagem aprovado')}
+async function ctRecusar(id){const x=PAPP()[id];if(!x)return;if(!await pergunta('Recusar esta contagem? O estoque não muda.','Recusar',true))return;
+  prodSet(id,Object.assign({},x,{status:'recusada',aprov:{por:D.user.nome,em:new Date().toISOString()}}),'Contagem recusada')}
+function vContagem(){const P=ctPend(),H=ctTodas().filter(x=>x.status!=='pendente').slice(0,15);
+  return`<div class="hero rhero"><div class="hl">Contagem de estoque</div><div class="num">${n0(P.length)}</div><div class="sub">${P.length===1?'contagem':'contagens'} ${D.user.dono?'para você aprovar':'esperando o dono'}</div></div>
+  <button class="btn" onclick="fContagem()">+ Nova contagem</button>
+  ${P.length?`<div class="sec-t"><span>${D.user.dono?'Para aprovar':'Esperando o dono'}</span></div>`+P.map(x=>ctCard(x,true)).join(''):''}
+  <div class="sec-t"><span>Últimas contagens</span></div>${H.length?H.map(x=>ctCard(x)).join(''):'<p class="mut">Nenhuma contagem ainda.</p>'}`}
+
 </script>
 </body>
 </html>
