@@ -527,6 +527,12 @@ body.lg-tem-fab nav,body.lg-tem-fab nav.tabs{right:80px!important}
 .ctres div{background:rgb(255 255 255/.04);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.ctres b{display:block;font:800 18px Inter,sans-serif}.ctres small{font-size:11px;color:var(--mut)}
 .ctnovo{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:6px 0 4px}.ctnovo>div{flex:1}.ctnovo small{display:block;color:var(--mut);font-size:12.5px}.ctnovo .btn{width:auto;padding:0 16px;white-space:nowrap}
 .rtt{text-align:center;font:800 17px Inter,sans-serif;color:#e2bd68;font-variant-numeric:tabular-nums}.rtt.dif{color:#ff8a65}.rtt.ok{color:#8fbf7a}
+
+/* packs de 50 + soltas + total na entrega e na retirada (17/12/2026) */
+.gpk{display:grid;grid-template-columns:62px minmax(84px,1fr) 46px 44px 52px;gap:8px 5px;align-items:center;margin-top:10px}
+.gpk .h{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.2px;white-space:nowrap}.gpk .h.c{text-align:center}
+.gpk input{padding:9px 6px;text-align:center;font-weight:700}.gpk .rc{font-size:13px;gap:5px;white-space:nowrap;display:flex;align-items:center}.gpk .stp button{min-width:30px}
+.gpkx{text-align:center;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -1186,10 +1192,11 @@ function desenhaBlocos(){
   const cs=combos();
   $('#eblocos').innerHTML=BL.map((b,i)=>`<div class="bloco"><div class="row sp"><span class="k">Modelo e tamanho</span>${BL.length>1?`<button style="background:none;border:0;color:var(--bad);font-size:18px" onclick="BL.splice(${i},1);desenhaBlocos()">×</button>`:''}</div>
   <div class="pills" style="margin-top:6px">${cs.map(c=>{const k=c.modelo+'|'+c.tam;return `<button class="${b.k===k?'on':''}" onclick="BL[${i}].k='${k}';desenhaBlocos()">${esc(c.modelo)} ${tamCurto(c.tam)}</button>`}).join('')}</div>
-  ${b.k?`<div class="gq"><span class="h">Cor</span><span class="h">Boas</span><span class="h">Defeito</span>${CORES.map(c=>`<span><span class="dot" style="background:${COR_HEX[c]}"></span> ${c}</span><input id="eb_${i}_${c}" inputmode="numeric" placeholder="0" value="${(b.q||{})[c]||''}" oninput="guarda(${i})"><input id="ed_${i}_${c}" inputmode="numeric" placeholder="0" value="${(b.d||{})[c]||''}" oninput="guarda(${i})">`).join('')}</div>`:''}</div>`).join('');
+  ${b.k?`<div class="gpk"><span class="h">Cor</span><span class="h">Packs de 50</span><span class="h">Soltas</span><span class="h c">Total</span><span class="h c">Defeito</span>${CORES.map(c=>`<span class="rc"><span class="dot" style="background:${COR_HEX[c]}"></span>${c}</span><span class="stp"><button onclick="ePk(${i},'${c}',-1)" aria-label="Menos um pack">−</button><b id="ep_${i}_${c}">${(b.p||{})[c]||0}</b><button onclick="ePk(${i},'${c}',1)" aria-label="Mais um pack">+</button></span><input id="eb_${i}_${c}" inputmode="numeric" placeholder="0" value="${(b.a||{})[c]||''}" oninput="guarda(${i})"><b class="rtt" id="et_${i}_${c}">${(b.q||{})[c]?n0(b.q[c]):'–'}</b><input id="ed_${i}_${c}" inputmode="numeric" placeholder="0" value="${(b.d||{})[c]||''}" oninput="guarda(${i})">`).join('')}</div>`:''}</div>`).join('');
   somaE();
 }
-function guarda(i){const b=BL[i];b.q={};b.d={};CORES.forEach(c=>{b.q[c]=num(val('eb_'+i+'_'+c));b.d[c]=num(val('ed_'+i+'_'+c))});somaE()}
+function guarda(i){const b=BL[i];b.p=b.p||{};b.a={};b.q={};b.d={};CORES.forEach(c=>{b.a[c]=num(val('eb_'+i+'_'+c));b.d[c]=num(val('ed_'+i+'_'+c));b.q[c]=(b.p[c]||0)*50+(b.a[c]||0);const t=$('#et_'+i+'_'+c);if(t)t.textContent=b.q[c]?n0(b.q[c]):'–'});somaE()}
+function ePk(i,c,d){const b=BL[i];b.p=b.p||{};b.p[c]=Math.max(0,(b.p[c]||0)+d);const e=$('#ep_'+i+'_'+c);if(e)e.textContent=b.p[c];guarda(i)}
 function somaE(){const t=BL.reduce((s,b)=>s+CORES.reduce((x,c)=>x+((b.q||{})[c]||0),0),0);const e=$('#etot');if(e)e.textContent=n0(t)+' peças'}
 async function sEntrega(){
   const itens=[];
@@ -1846,12 +1853,14 @@ function desenhaAj(){
   $('#ahint').textContent=cont?'Digite quanto você CONTOU. O app calcula a diferença para o estoque atual.':(ajSinal()>0?'As quantidades ENTRAM no estoque.':'As quantidades SAEM do estoque.');
   $('#ablocos').innerHTML=BA.map((b,i)=>`<div class="bloco"><div class="row sp"><span class="k">Modelo e tamanho</span>${BA.length>1?`<button style="background:none;border:0;color:var(--bad);font-size:18px" onclick="BA.splice(${i},1);desenhaAj()">×</button>`:''}</div>
   <div class="pills" style="margin-top:6px">${cs.map(c=>{const k=c.modelo+'|'+c.tam;return `<button class="${b.k===k?'on':''}" onclick="BA[${i}].k='${k}';desenhaAj()">${esc(c.modelo)} ${tamCurto(c.tam)}</button>`}).join('')}</div>
-  ${b.k?`<div class="gq"><span class="h">Cor</span><span class="h">${cont?'Contado':'Qtd'}</span><span class="h">${cont?'Diferença':'Atual'}</span>${CORES.map(c=>{const x=skuDe(b.k,c),at=x?x.estoque:0,q=(b.q||{})[c];return `<span><span class="dot" style="background:${COR_HEX[c]}"></span> ${c}</span><input id="aq_${i}_${c}" inputmode="numeric" placeholder="${cont?n0(at):'0'}" value="${q==null?'':q}" oninput="guardaAj(${i})"><span id="ad_${i}_${c}" style="text-align:center;font-weight:700">${cont?difTxt(q,at):n0(at)}</span>`}).join('')}</div>`:''}</div>`).join('');
+  ${b.k?`<div class="gpk"><span class="h">Cor</span><span class="h">Packs de 50</span><span class="h">Soltas</span><span class="h c">${cont?'Contei':'Total'}</span><span class="h c">${cont?'Diferença':'Atual'}</span>${CORES.map(c=>{const x=skuDe(b.k,c),at=x?x.estoque:0,q=(b.q||{})[c];return `<span class="rc"><span class="dot" style="background:${COR_HEX[c]}"></span>${c}</span><span class="stp"><button onclick="aPk(${i},'${c}',-1)" aria-label="Menos um pack">−</button><b id="ap_${i}_${c}">${(b.p||{})[c]||0}</b><button onclick="aPk(${i},'${c}',1)" aria-label="Mais um pack">+</button></span><input id="aq_${i}_${c}" inputmode="numeric" placeholder="0" value="${(b.a||{})[c]==null?'':b.a[c]}" oninput="guardaAj(${i})"><b class="rtt" id="at_${i}_${c}">${q==null?'–':n0(q)}</b><span id="ad_${i}_${c}" class="gpkx">${cont?difTxt(q,at):n0(at)}</span>`}).join('')}</div>`:''}</div>`).join('');
   somaAj();
 }
 const skuDe=(k,c)=>{const[m,t]=k.split('|');return D.estoque.find(x=>x.modelo===m&&x.tam===t&&x.cor===c)};
 const difTxt=(q,at)=>q==null||q===''?'—':(q-at>0?'+':'')+n0(q-at);
-function guardaAj(i){const b=BA[i];b.q={};CORES.forEach(c=>{const s=val('aq_'+i+'_'+c);b.q[c]=s===''?null:num(s);if(ajContagem()){const x=skuDe(b.k,c),e=$('#ad_'+i+'_'+c);if(e)e.textContent=difTxt(b.q[c],x?x.estoque:0)}});somaAj()}
+function guardaAj(i){const b=BA[i];b.p=b.p||{};b.a={};b.q={};CORES.forEach(c=>{const s=val('aq_'+i+'_'+c),p=b.p[c]||0;b.a[c]=s===''?null:num(s);b.q[c]=s===''&&!p?null:p*50+(b.a[c]||0);
+  const t=$('#at_'+i+'_'+c);if(t)t.textContent=b.q[c]==null?'–':n0(b.q[c]);if(ajContagem()){const x=skuDe(b.k,c),e=$('#ad_'+i+'_'+c);if(e)e.textContent=difTxt(b.q[c],x?x.estoque:0)}});somaAj()}
+function aPk(i,c,d){const b=BA[i];b.p=b.p||{};b.p[c]=Math.max(0,(b.p[c]||0)+d);const e=$('#ap_'+i+'_'+c);if(e)e.textContent=b.p[c];guardaAj(i)}
 function itensAj(){const out=[],cont=ajContagem(),sg=ajSinal();BA.forEach(b=>{if(!b.k)return;const[modelo,tam]=b.k.split('|');CORES.forEach(c=>{const q=(b.q||{})[c];if(q==null||q==='')return;const x=skuDe(b.k,c),at=x?x.estoque:0;const d=cont?q-at:sg*Math.abs(q);if(d)out.push({modelo,tam,cor:c,qtd:d,obs:cont?`contado ${q}, tinha ${at}`:''})})});return out}
 function somaAj(){const t=itensAj().reduce((s,i)=>s+i.qtd,0),e=$('#atot');if(e)e.textContent=(t>0?'+':'')+n0(t)+' peças'}
 async function sAjuste(){const itens=itensAj();if(!itens.length)return toast('Nada para ajustar');const t=itens.reduce((s,i)=>s+i.qtd,0);
