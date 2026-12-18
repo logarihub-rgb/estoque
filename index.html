@@ -224,7 +224,7 @@ main{padding-bottom:96px}
 .hero .num,.hero .big{font-family:Inter,system-ui,sans-serif!important;font-weight:800!important;letter-spacing:-1.5px;font-size:52px!important;line-height:1.05!important;color:#120f0a!important}
 .hero .gauge{background:#00000026!important}.hero .gauge i{background:#120f0a!important}
 .hero .cov b{color:#120f0a!important}
-.rgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,.9fr) minmax(0,.9fr);gap:8px 8px;align-items:center;margin-top:10px}
+.rgrid{display:grid;grid-template-columns:62px minmax(84px,1fr) 46px 44px 52px;gap:8px 5px;align-items:center;margin-top:10px}.rgrid .h.c{text-align:center}.rgrid .rc{font-size:13px;gap:5px;white-space:nowrap;display:flex;align-items:center}.rgrid .stp button{min-width:30px}
 .rgrid .h{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
 .rgrid input{padding:9px 8px;text-align:center}
 .rc{display:flex;align-items:center;gap:6px;font-size:13.5px}
@@ -1565,13 +1565,14 @@ function fReceb(base){
 function rDesenha(){const cs=combos();
   $('#rblocos').innerHTML=RB.bl.map((b,i)=>`<div class="bloco"><div class="row sp"><span class="k">Modelo e tamanho</span>${RB.bl.length>1?`<button class="lk" style="color:var(--bad)" onclick="RB.bl.splice(${i},1);rDesenha()">remover</button>`:''}</div>
   <div class="pills" style="margin-top:6px">${cs.map(c=>{const k=c.modelo+'|'+c.tam;return`<button class="${b.k===k?'on':''}" onclick="RB.bl[${i}].k='${k}';rDesenha()">${esc(c.modelo)} ${tamCurto(c.tam)}</button>`}).join('')}</div>
-  ${b.k?`<div class="rgrid"><span class="h">Cor</span><span class="h">Packs de 50</span><span class="h">Avulsas</span><span class="h">Oficina disse</span>${CORES.map(c=>{const v=b.c[c]||{};return`<span class="rc"><span class="dot" style="background:${COR_HEX[c]}"></span>${c}</span>
+  ${b.k?`<div class="rgrid"><span class="h">Cor</span><span class="h">Packs de 50</span><span class="h">Soltas</span><span class="h c">Total</span><span class="h c">Oficina disse</span>${CORES.map(c=>{const v=b.c[c]||{},tt=(v.p||0)*50+(v.a||0);return`<span class="rc"><span class="dot" style="background:${COR_HEX[c]}"></span>${c}</span>
     <span class="stp"><button onclick="rPk(${i},'${c}',-1)" aria-label="Menos um pack">−</button><b id="rp_${i}_${c}">${v.p||0}</b><button onclick="rPk(${i},'${c}',1)" aria-label="Mais um pack">+</button></span>
-    <input inputmode="numeric" placeholder="0" value="${v.a||''}" oninput="rSet(${i},'${c}','a',this.value)">
+    <input inputmode="numeric" placeholder="0" value="${v.a||''}" oninput="rSet(${i},'${c}','a',this.value)"><b class="rtt" id="rt_${i}_${c}">${tt?n0(tt):'–'}</b>
     <input inputmode="numeric" placeholder="—" value="${v.o===undefined?'':v.o}" oninput="rSet(${i},'${c}','o',this.value)">`}).join('')}</div>`:''}</div>`).join('');rSoma()}
-function rPk(i,c,d){const v=RB.bl[i].c[c]||(RB.bl[i].c[c]={});v.p=Math.max(0,(v.p||0)+d);$('#rp_'+i+'_'+c).textContent=v.p;rSoma()}
-function rSet(i,c,f,x){const v=RB.bl[i].c[c]||(RB.bl[i].c[c]={});v[f]=f==='o'?(x===''?'':num(x)):num(x);rSoma()}
+function rPk(i,c,d){const v=RB.bl[i].c[c]||(RB.bl[i].c[c]={});v.p=Math.max(0,(v.p||0)+d);$('#rp_'+i+'_'+c).textContent=v.p;rTt(i,c);rSoma()}
+function rSet(i,c,f,x){const v=RB.bl[i].c[c]||(RB.bl[i].c[c]={});v[f]=f==='o'?(x===''?'':num(x)):num(x);rTt(i,c);rSoma()}
 function rLinhas(){const L=[];RB.bl.forEach(b=>{if(!b.k)return;const[modelo,tam]=b.k.split('|');CORES.forEach(c=>{const v=b.c[c]||{},t=(v.p||0)*50+(v.a||0);if(t>0||(v.o!==''&&v.o!=null))L.push({modelo,tam,cor:c,packs:v.p||0,avulsas:v.a||0,total:t,oficina:v.o===''||v.o==null?null:v.o})})});return L}
+function rTt(i,c){const v=RB.bl[i].c[c]||{},t=(v.p||0)*50+(v.a||0),e=$('#rt_'+i+'_'+c);if(e)e.textContent=t?n0(t):'–'}
 function rSoma(){const t=rLinhas().reduce((s,l)=>s+l.total,0),e=$('#rtot');if(e)e.textContent=n0(t)+' peças'}
 function rComprime(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=1400,k=Math.min(1,m/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res(cv.toDataURL('image/jpeg',.72).split(',')[1])};img.onerror=rej;img.src=u})}
 async function rFoto(inp,campo){const f=inp.files&&inp.files[0];if(!f)return;RB.up++;rThumbs(campo,'enviando');
