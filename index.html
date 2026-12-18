@@ -533,6 +533,7 @@ body.lg-tem-fab nav,body.lg-tem-fab nav.tabs{right:80px!important}
 .gpk .h{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.2px;white-space:nowrap}.gpk .h.c{text-align:center}
 .gpk input{padding:9px 6px;text-align:center;font-weight:700}.gpk .rc{font-size:13px;gap:5px;white-space:nowrap;display:flex;align-items:center}.gpk .stp button{min-width:30px}
 .gpkx{text-align:center;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.rcbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0 4px;background:#151310}.rcos{display:grid;grid-template-columns:1fr auto 84px;gap:8px;align-items:center;font-size:13.5px;margin-top:6px}.rcin{display:flex;align-items:center;gap:4px}.rcin input{width:68px;padding:7px 6px;text-align:center;font-weight:700}.rcv{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -1589,6 +1590,13 @@ async function sReceb(){const linhas=rLinhas().filter(l=>l.total>0);
   const P={id:RB.id,data:val('rdata'),lote:RB.lote||'',oficina:val('rofi'),obs:val('robs'),linhas,foto:RB.foto,papel:RB.papel};
   acao('recebNovo',P,()=>{const L=RECS().filter(r=>r.id!==P.id);L.unshift(Object.assign({},P,{status:'pendente',por:D.user.nome,em:new Date().toISOString(),total:tot}));D.receb=L});RB=null}
 function rDifs(r){return(r.linhas||[]).map(l=>({...l,dif:l.oficina==null?null:l.total-l.oficina}))}
+function rMods(r){const m={};(r.linhas||[]).forEach(l=>{const k=String(l.modelo||'').toUpperCase();if(k)m[k]=(m[k]||0)+(+l.total||0)});return m}
+function rPrecoPad(k){const c=(D.config&&D.config.costura)||{};return +c[k]||0}
+function rCostura(r,edit){const M=rMods(r);let t=0,h='';Object.keys(M).forEach(k=>{const p=edit?rPrecoPad(k):(+(r.precos||{})[k]||rPrecoPad(k));t+=p*M[k];
+  h+=`<div class="rcos"><span>${esc(k[0]+k.slice(1).toLowerCase())} · ${n0(M[k])} pçs ×</span>${edit?`<span class="rcin">R$ <input inputmode="decimal" id="rpc_${r.id}_${k}" value="${p?p.toFixed(2).replace('.',','):''}" placeholder="0,00" oninput="rCusto('${r.id}')"></span>`:`<b>${brl(p)}</b>`}<b class="rcv" id="rcv_${r.id}_${k}">${brl(p*M[k])}</b></div>`});
+  return `<div class="rcbox"><div class="row sp"><b>Valor da costura</b><b id="rct_${r.id}" style="color:var(--acc)">${brl(t)}</b></div>${h}${edit?'<div class="mut" style="font-size:11.5px;margin-top:4px">Preço por peça. Se a oficina cobrou diferente, mude aqui antes de aprovar.</div>':''}</div>`}
+function rPrecosDe(r){const o={};Object.keys(rMods(r)).forEach(k=>{const e=document.getElementById('rpc_'+r.id+'_'+k);if(e&&e.value.trim())o[k]=num(e.value)});return o}
+function rCusto(id){const r=RECS().find(x=>x.id===id);if(!r)return;const M=rMods(r),P=rPrecosDe(r);let t=0;Object.keys(M).forEach(k=>{const v=(P[k]||0)*M[k];t+=v;const e=document.getElementById('rcv_'+id+'_'+k);if(e)e.textContent=brl(v)});const e=document.getElementById('rct_'+id);if(e)e.textContent=brl(t)}
 function rCard(r,abre){const L=rDifs(r),tem=L.some(l=>l.dif),dono=D.user.dono,ofi=L.filter(l=>l.oficina!=null).reduce((s,l)=>s+l.oficina,0),tot=L.reduce((s,l)=>s+l.total,0);
   const st={pendente:['Aguardando aprovação','pe'],recontar:['Recontar','warn'],aprovado:['Aprovado','ok']}[r.status]||[r.status,''];
   let h=`<div class="card rcard ${r.status==='pendente'&&tem?'alert warn':''}"><div class="row sp"><b>${dbr(r.data)} · ${esc(r.lote?LN(r.lote):'sem lote')}${r.oficina?' · '+esc(r.oficina):''}</b><span class="pill ${st[1]}">${st[0]}</span></div>
@@ -1598,6 +1606,7 @@ function rCard(r,abre){const L=rDifs(r),tem=L.some(l=>l.dif),dono=D.user.dono,of
   <table class="rtab"><tr><th>Peça</th><th>Contado</th><th>Oficina</th><th>Dif.</th></tr>${L.map(l=>`<tr><td><span class="dot" style="background:${COR_HEX[l.cor]}"></span> ${esc(l.modelo)} ${tamCurto(l.tam)} ${esc(l.cor)}<small>${l.packs} pack${l.packs!==1?'s':''} + ${l.avulsas}</small></td><td><b>${n0(l.total)}</b></td><td>${l.oficina==null?'—':n0(l.oficina)}</td><td class="${l.dif?'rbad':'rok'}">${l.dif==null?'—':l.dif===0?'✓':(l.dif>0?'+':'')+n0(l.dif)}</td></tr>`).join('')}
   <tr class="rsum"><td>Total</td><td><b>${n0(tot)}</b></td><td>${ofi?n0(ofi):'—'}</td><td class="${ofi&&tot-ofi?'rbad':'rok'}">${ofi?(tot-ofi===0?'✓':(tot-ofi>0?'+':'')+n0(tot-ofi)):'—'}</td></tr></table>
   ${r.obs?`<div class="mut" style="font-size:13px;margin-top:6px">Obs.: ${esc(r.obs)}</div>`:''}${r.dev?`<div style="font-size:13px;margin-top:6px;color:var(--warn)">Recontar: ${esc(r.dev.obs||'')}</div>`:''}`;
+  if(dono&&(r.status==='pendente'||r.status==='aprovado'))h+=rCostura(r,r.status==='pendente');
   if(r.status==='pendente'&&dono)h+=`<button class="btn" onclick="rAprovar('${r.id}')">Aprovar e lançar no estoque</button><button class="btn sec" onclick="rDevolver('${r.id}')">Devolver para recontar</button>`;
   if(r.status==='recontar')h+=`<button class="btn" onclick="fReceb(RECS().find(x=>x.id==='${r.id}'))">Recontar</button>`;
   if(dono)h+=`<button class="btn sec" style="color:var(--bad);border-color:#6a2f20" onclick="rApagar('${r.id}')">Apagar recebimento</button>`;
@@ -1609,7 +1618,7 @@ function rVer(id){const r=RECS().find(x=>x.id===id);if(r)open_(rCard(r,true))}
 async function rAprovar(id){const r=RECS().find(x=>x.id===id);if(!r)return;const L=rDifs(r),d=L.filter(l=>l.dif);
   let obs='';if(d.length){obs=await pedeValor('A contagem não bate com o que a oficina disse. Escreva o motivo para aprovar mesmo assim:','');if(obs===null)return}
   else if(!await pergunta(`Aprovar ${n0(L.reduce((s,l)=>s+l.total,0))} peças e lançar no estoque?`,'Aprovar'))return;
-  acao('recebAprovar',{id,obs},()=>{r.status='aprovado';r.aprov={por:D.user.nome,em:new Date().toISOString(),obs}})}
+  const precos=rPrecosDe(r);acao('recebAprovar',{id,obs,precos},()=>{r.status='aprovado';r.precos=precos;r.aprov={por:D.user.nome,em:new Date().toISOString(),obs}})}
 async function rDevolver(id){const obs=await pedeValor('O que a equipe precisa recontar?','');if(obs===null)return;const r=RECS().find(x=>x.id===id);acao('recebDevolver',{id,obs},()=>{if(r){r.status='recontar';r.dev={por:D.user.nome,obs}}})}
 function vReceb(){const dono=D.user.dono,P=recPend(),V=recVolta(),A=RECS().filter(r=>r.status==='aprovado').slice(0,12);
   let h=`<div class="hero rhero"><div class="hl">Recebimento da oficina</div><div class="num">${n0(P.length)}</div><div class="sub">${P.length===1?'recebimento':'recebimentos'} ${dono?'para você aprovar':'esperando aprovação'}${V.length?' · '+V.length+' para recontar':''}</div></div>
