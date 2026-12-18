@@ -534,6 +534,7 @@ body.lg-tem-fab nav,body.lg-tem-fab nav.tabs{right:80px!important}
 .gpk input{padding:9px 6px;text-align:center;font-weight:700}.gpk .rc{font-size:13px;gap:5px;white-space:nowrap;display:flex;align-items:center}.gpk .stp button{min-width:30px}
 .gpkx{text-align:center;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
 .rcbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0 4px;background:#151310}.rcos{display:grid;grid-template-columns:1fr auto 84px;gap:8px;align-items:center;font-size:13.5px;margin-top:6px}.rcin{display:flex;align-items:center;gap:4px}.rcin input{width:68px;padding:7px 6px;text-align:center;font-weight:700}.rcv{text-align:right;font-variant-numeric:tabular-nums}
+.card.pgab{border-color:#c0473a;box-shadow:inset 3px 0 0 #c0473a}.tog.npg{background:#3a1512;border-color:#c0473a;color:#ff8a7a}.pgtag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#c0473a;color:#fff;font-size:11px;font-weight:700;vertical-align:2px}
 </style>
 </head>
 <body>
@@ -1818,15 +1819,17 @@ function vPagamento(){
   if(!D.pagamento.length)h+='<p class="mut">Nenhuma semana encontrada na aba PAGAMENTO.</p>';
   return h0+h;
 }
+function pagOrdem(n){const L=D.pagamento.map((b,i)=>[b,i]).reverse(),ab=([b])=>{const O=b.oficinas.find(x=>x.oficina===n);return O&&!O.pago&&O.apagar>0.005?0:1};return L.map((x,k)=>[x,k]).sort((a,b)=>ab(a[0])-ab(b[0])||a[1]-b[1]).map(x=>x[0])}
 function vPagOf(n){const o=pagPorOf()[n]||{pagar:0,total:0,novo:0,novoPc:0,dias:[]};
   let h=`<button class="tog" style="margin:0 0 10px" onclick="PAGOF='';render()">‹ Todas as oficinas</button>
   <div class="hero sm"><div class="hl">${esc(n)}</div><div class="num">${o.pagar>0.005?brl(o.pagar):'Em dia'}</div><div class="sub">${o.pagar>0.005?'para pagar':o.total<0?'adiantado '+brl(-o.total):'nada a pagar agora'}</div></div>`;
   const un=v=>+v?(+v<50?brl(+v)+'/pç':brl(+v)):'';
   if(o.novo||o.novoPc){const L=(D.entregas&&D.entregas.itens||[]).filter(e=>e.oficina===n&&!e.pend&&o.dias.includes(e.data)).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
     h+=`<div class="card"><div class="row sp"><b>Ainda sem fechamento</b><b>${brl(o.novo)}</b></div><table style="margin-top:6px"><tr><th style="text-align:left">Data</th><th>Pçs</th><th>Valor</th></tr>${L.map(e=>`<tr><td>${dbr(e.data)} <span class="mut" style="font-size:11px">${esc(LN(e.lote||'')||e.modelo||'')}</span></td><td>${n0(e.boas)}</td><td>${brl(+e.valor||0)}</td></tr>`).join('')}</table></div>`}
-  let tem=0;D.pagamento.map((b,i)=>[b,i]).reverse().forEach(([b,i])=>{const E=b.entregas.map((e,j)=>[e,j]).filter(([e])=>e.oficina===n&&(e.data||e.qtd)),oj=b.oficinas.findIndex(x=>x.oficina===n),O=b.oficinas[oj];
+  let tem=0;pagOrdem(n).forEach(([b,i])=>{const E=b.entregas.map((e,j)=>[e,j]).filter(([e])=>e.oficina===n&&(e.data||e.qtd)),oj=b.oficinas.findIndex(x=>x.oficina===n),O=b.oficinas[oj];
     if(!E.length&&!(O&&(O.pecas||O.apagar||O.vales)))return;tem=1;
-    h+=`<div class="card"><div class="row sp"><span><b>${esc(b.periodo||b.mes||'Semana')}</b><div class="mut" style="font-size:12px">${O?n0(O.pecas)+' pçs · bruto '+brl(O.bruto)+(O.vales?' · vales '+brl(O.vales):''):''}</div></span>${O?`<span style="text-align:right"><div style="font-weight:800">${O.apagar<0?'<span style="color:var(--ok)">adiantado '+brl(-O.apagar)+'</span>':brl(O.apagar)}</div><button class="tog ${O.pago?'on':''}" onclick="pagTog(${i},'o',${oj})">${O.pago?'✓ Pago':'Pago?'}</button> <button class="tog" style="min-width:0" onclick="abreRecibo(${i},${oj})">Recibo</button></span>`:''}</div>
+    const npg=O&&!O.pago&&O.apagar>0.005;
+    h+=`<div class="card${npg?' pgab':''}"><div class="row sp"><span><b>${esc(b.periodo||b.mes||'Semana')}</b>${npg?' <span class="pgtag">A pagar</span>':''}<div class="mut" style="font-size:12px">${O?n0(O.pecas)+' pçs · bruto '+brl(O.bruto)+(O.vales?' · vales '+brl(O.vales):''):''}</div></span>${O?`<span style="text-align:right"><div style="font-weight:800">${O.apagar<0?'<span style="color:var(--ok)">adiantado '+brl(-O.apagar)+'</span>':brl(O.apagar)}</div><button class="tog ${O.pago?'on':npg?'npg':''}" onclick="pagTog(${i},'o',${oj})">${O.pago?'✓ Pago':npg?'✕ Não pago':'Pago?'}</button> <button class="tog" style="min-width:0" onclick="abreRecibo(${i},${oj})">Recibo</button></span>`:''}</div>
     ${E.length?`<table style="margin-top:8px"><tr><th style="text-align:left">Data</th><th>Pçs</th><th>Vale</th><th>Conferido</th></tr>${E.map(([e,j])=>`<tr><td>${dbr(e.data)} <span class="mut" style="font-size:11px">${esc(e.modelo||'')}${un(e.valor)?' · '+un(e.valor):''}</span></td><td>${n0(e.qtd)}</td><td><button class="tog" style="min-width:0;padding:4px 7px" onclick="pagVale(${i},${j})">${e.vale?n0(e.vale):'+'}</button></td><td><button class="tog ${e.conf?'on':''}" style="min-width:0;padding:4px 9px" onclick="pagTog(${i},'e',${j})">${e.conf?'✓':'—'}</button></td></tr>`).join('')}</table>`:''}</div>`});
   if(!tem&&!o.novo)h+='<p class="mut">Nenhuma entrega desta oficina na planilha.</p>';
   return h}
